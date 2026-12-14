@@ -1,0 +1,17 @@
+# Deployment metadata and local management credentials
+/sites/
+/.openai/
+/.codex/
+/.env*
+*.dpapi.json
+*.pem
+*.key
+
+# Temporary sharing links and local archives
+/408-*-QR.png
+/408-QR.png
+*.zip
+*.tar
+/node_modules/
+Thumbs.db
+.DS_Store

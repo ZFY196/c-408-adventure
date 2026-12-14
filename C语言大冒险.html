@@ -1,0 +1,3465 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdf5">
+  <title>C 语言大冒险 · 408 算法闯关</title>
+  <style>
+:root{
+ --ink:#20342e;--muted:#607269;--green:#126749;--frog:#82e5a6;--paper:#fffef9;
+ --line:2.5px solid var(--ink);--shadow:0 4px 0 var(--ink);
+ --mono:Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(#deddd0 1px,transparent 1.1px) 0 0/18px 18px,#f8f7ee;font:16px/1.5 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+button,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:0;background:transparent;padding:0;white-space:nowrap;font-weight:700;transition:background .14s,box-shadow .14s,transform .14s}
+button:focus-visible,textarea:focus-visible{outline:3px solid #2d8dda;outline-offset:3px}
+button:disabled{cursor:default}
+button svg, .feedback svg,.note svg{flex:none}
+button:not(:disabled):active{transform:translateY(2px)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.brand{font-weight:900;line-height:1.3}
+h1{font-size:29px;letter-spacing:.5px}
+h2{font-size:21px}
+h3{font-size:18px}
+p{line-height:1.85}
+code,.mono{font:700 1em var(--mono)}
+code{color:#0d7656;background:#e2f5e8;border-radius:5px;padding:.08em .33em}
+.wrap{width:min(1160px,92%);margin:auto}
+.pixel{image-rendering:pixelated;user-select:none;display:block}
+.top{background:var(--paper);border-bottom:var(--line)}
+.bar,.tools,nav,.title-row,.title,.controls,.control-group,.status,.editor-top,.editor-top strong,.note,.quiz-top,.quiz-top>div,.quiz-result,.feedback,.waiting,.dialog-head,.actions,.cost,.dialog-head h2{display:flex;align-items:center}
+.bar{height:78px;justify-content:space-between}
+.brand{font-size:25px;letter-spacing:-.8px;gap:11px}
+.brand img{width:47px}
+nav{gap:12px}
+nav button{height:42px;padding:0 17px;color:#52645d;font-size:16px;border-radius:10px}
+nav button[aria-current]{background:#d3f5dc;color:#0f6546}
+nav button:hover,.icon-button:hover,.learn:hover,.hint-btn:hover{background:#e8f4e8}
+.tools{gap:12px}
+.icon-button{height:39px;width:39px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);box-shadow:0 2px 0 var(--ink)}
+.xp{font:900 18px var(--mono);gap:9px;padding-right:18px;margin-right:5px;border-right:2px solid #e2e4d9}
+.xp img{width:26px}
+.title-row{justify-content:space-between;gap:14px;margin:30px 0 21px}
+.title{gap:15px}
+.level-badge{font:900 17px/1 var(--mono);color:#174731;background:#99e8ad;letter-spacing:.4px;padding:8px 12px;border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink),inset 0 2px 0 #d6ffc8;border-radius:8px}
+.learn,.hint-btn{border:1.5px solid #acc2ac;color:#275d45;background:#f3f9eb;padding:5px 11px;border-radius:8px;font-size:14px;gap:6px}
+.learn{margin-left:3px}
+.progress{gap:11px;font-size:14px}
+.progress img{width:24px}
+.progress strong{font:900 17px var(--mono)}
+.progress strong span{color:#67776f}
+.track{display:flex;gap:4px}
+.track b{width:14px;height:14px;border:1.5px solid #96a59a;border-radius:3px;background:#ecece1}
+.track .here,.track .cleared{background:#62d795;border-color:var(--ink)}
+.track .cleared{background:#289c6e}
+.workspace{display:grid;grid-template-columns:minmax(0,1.74fr) minmax(0,1fr);gap:22px}
+.panel,dialog{border:var(--line);border-radius:17px;background:var(--paper);box-shadow:var(--shadow)}
+.panel{min-width:0;overflow:hidden}
+.game-panel{display:flex;flex-direction:column}
+#scene{container-type:inline-size;flex:1;position:relative;aspect-ratio:360/168;width:100%}
+.world{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated;isolation:isolate;overflow:hidden}
+.bubble{position:absolute;top:11.5%;left:7.5%;background:#fffff7;border:.4cqw solid var(--ink);box-shadow:0 .45cqw 0 #242f314a;border-radius:1.7cqw;line-height:1.5;max-width:73%;font-size:2.55cqw;font-weight:700;padding:1.42cqw 2.4cqw;z-index:2}
+.bubble code{background:none;padding:0 .08em;font-size:1.1em}
+.bubble:before,.bubble:after{content:'';position:absolute;left:5cqw;top:100%;width:3cqw;height:2.4cqw;clip-path:polygon(0 0,100% 0,0 100%);background:var(--ink)}
+.bubble:after{background:#fffff7;left:5.4cqw;top:calc(100% - .25cqw);width:2.55cqw;height:2cqw}
+.bubble.long,.tree .bubble{font-size:2.24cqw;top:7%;max-width:56%}
+.vars .bubble.long{max-width:73%}
+.flying{position:absolute;z-index:3;font:900 4.2cqw/1 var(--mono);padding:.6cqw 1.3cqw;background:#fff8a4;border:.4cqw solid var(--ink);box-shadow:0 .5cqw var(--ink);border-radius:1cqw;pointer-events:none}
+.prize{position:absolute;left:14%;top:46%;width:3.7cqw;pointer-events:none;z-index:2}
+.hero,.box{position:absolute;bottom:25%;transform:translateX(-50%)}
+.hero{width:13%;left:15.3%}
+.hero img{width:100%;animation:breathe 1.7s steps(2) infinite;transform-origin:bottom}
+.hero .blink{opacity:0;position:absolute;inset:0;animation:blink 4s steps(1) infinite,breathe 1.7s steps(2) infinite}
+.hero .awake{animation:awake 4s steps(1) infinite,breathe 1.7s steps(2) infinite}
+.hero:before,.box:before{content:'';background:#46732983;position:absolute;inset:auto -5% -5%;border-radius:50%;height:14%;z-index:-1}
+@keyframes awake{93%,95%{opacity:1}94%{opacity:0}}
+@keyframes blink{93%,95%{opacity:0}94%{opacity:1}}
+@keyframes breathe{50%{transform:scaleY(.964)}}
+.box{bottom:25%;text-align:center}
+.crate{width:100%;filter:drop-shadow(0 .31cqw 0 #63311977)}
+.box-num{position:absolute;inset:0;display:grid;place-items:center;color:#fff9d9;font:900 4.4cqw var(--mono);text-shadow:.32cqw .32cqw #462013,-.25cqw -.25cqw #462013,.25cqw -.25cqw #462013,-.25cqw .25cqw #462013}
+.box-num svg{width:50%;height:64%}
+.lit .box-num{animation:pop .32s ease-out}
+@keyframes pop{45%{transform:translateY(-10%) scale(1.14)}}
+.cursor{width:35%;position:absolute;top:-47%;left:32.5%;animation:bob 1s steps(4) infinite}
+@keyframes bob{50%{transform:translateY(-.8cqw)}}
+.tag,.stats span,.node .above,.node .below,.rack .below{background:#253b33;color:#fffef2;padding:.33cqw 1.4cqw;border-radius:.9cqw;text-align:center;font:700 2.75cqw/1.15 var(--mono);white-space:nowrap}
+.tag,.above,.below{position:absolute;left:50%;transform:translateX(-50%);min-width:6cqw;top:110%}
+.stats{display:flex;position:absolute;bottom:2%;gap:1.5cqw;width:100%;justify-content:center}
+.stats span{font-size:2.25cqw}
+.vars .stats{justify-content:flex-start;left:3%;width:auto}
+.links{position:absolute;inset:0;height:100%;width:100%}
+.array-scene,.list-scene,.stack-scene,.tree-scene{display:flex;position:absolute;top:59%;left:25%;width:70%;justify-content:center;align-items:center;gap:.9cqw}
+.node,.rack{display:grid;place-items:center;position:relative;width:11cqw;height:10cqw;background:#fff8dd;border:.44cqw solid #2c342c;border-radius:1.4cqw;box-shadow:0 .7cqw 0 #343e32,inset 0 -.7cqw #e8cca0;font:700 4.6cqw var(--mono)}
+.node .above{bottom:115%;top:auto;background:#255079;font-size:2.35cqw}
+.node .below,.rack .below{top:119%;font-size:2.23cqw}
+.above:empty{display:none}
+.node.seen{background:#acfba9}
+.node.active-node{background:#ffe66d;box-shadow:0 .6cqw 0 #47301f,0 0 0 .5cqw #fffad1,inset 0 -.7cqw #edac46}
+.array-scene{top:52%}
+.list-scene{height:45%;top:39%;left:23%;width:75%}
+.list-scene .node,.tree-scene .node{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.node.null{font-size:2.9cqw;background:#d7eceb}
+.stack-scene{top:42%;gap:5cqw}
+.input{display:flex;gap:.6cqw}
+.input .node{width:8.5cqw;height:8.5cqw}
+.rack{width:16cqw;height:15cqw;border-top:0;border-radius:0 0 1.3cqw 1.3cqw;display:flex;justify-content:flex-start;flex-direction:column-reverse;padding:.6cqw 0;background:#fff7dfcc}
+.rack b{background:#a7ebcd;border:.35cqw solid var(--ink);border-radius:.75cqw;width:90%;line-height:1.15;text-align:center}
+.rack small{margin:auto;font-size:2.2cqw}
+.rack .below{top:107%}
+.tree-scene{width:50%;left:45%;top:17%;height:62%}
+.tree-scene .node{width:8cqw;height:8cqw;border-radius:50%;font-size:4cqw}
+.tree .bubble{max-width:43%;top:13%}
+.controls{height:82px;padding:0 20px 1px;justify-content:space-between;gap:10px;border-top:var(--line)}
+.control-group,.status{gap:12px}
+.status{font-size:14px;font-weight:600;color:#55655d}
+.status strong{font-size:17px;color:var(--ink)}
+.status button{box-shadow:none;border:none;width:30px}
+.status>div{border-left:1.5px solid #c9d2c6;padding-left:14px;white-space:nowrap}
+.btn,.answer{border:2px solid var(--ink);background:#fffef9;box-shadow:0 3px 0 var(--ink);font-size:15px;min-height:42px;padding:8px 15px;border-radius:10px}
+.btn:hover:not(:disabled),.answer:hover:not(:disabled){background:#f1f9e8;transform:translateY(-1px);box-shadow:0 4px 0 var(--ink)}
+.btn.primary{background:var(--frog);box-shadow:0 3px var(--ink),inset 0 2px #b4ffcb}
+.btn.primary:hover{background:#62da94}
+.btn:disabled{color:#929b92;border-color:#c2c8ba;box-shadow:0 2px #c2c8ba;background:#f6f7f0}
+.btn:active:not(:disabled),.answer:active:not(:disabled),.icon-button:active{transform:translateY(2px);box-shadow:0 1px var(--ink)}
+.control-group .primary{padding-inline:22px}
+.control-group .auto{min-width:123px}
+.editor,.paper-code{background:#202b38;color:#eaf2f6;font-family:var(--mono);--dark-rule:#3b4652}
+.editor{display:flex;flex-direction:column;border-color:#182722}
+.editor-top{justify-content:space-between;padding:0 20px;height:53px;border-bottom:1.5px solid var(--dark-rule);font-family:"Microsoft YaHei",sans-serif}
+.editor-top strong{gap:11px;font-size:17px}
+.editor-top strong svg,.note svg{color:#72e6b0}
+.editor-top button{color:#c2ced3;font-size:13px;font-weight:500}
+.editor-top button:hover{color:white}
+.code-actions{display:flex;align-items:center;gap:16px}
+.code-actions button+button{border-left:1px solid #526272;padding-left:16px}
+.example-source{padding:12px 0;margin-bottom:18px;max-height:43dvh;overflow:auto;background:#202b38;border-radius:10px;font-family:var(--mono);color:white}
+.example-source .line{font-size:15px}
+.out{background:#e2f5e8;color:#0d6447;margin:9px 0;padding:10px 14px;border-radius:8px;white-space:pre-wrap}
+#source{height:0;flex:1 1 auto;position:relative;overflow:auto;padding:10px 0;scrollbar-color:#53686a transparent;scrollbar-width:thin}
+.line{display:flex;align-items:center;font-size:clamp(15px,1.34vw,17.5px);line-height:1.47;white-space:pre;min-width:max-content;padding-right:14px}
+.ln{width:53px;text-align:right;padding-right:19px;font-size:.83em;color:#8294a5;flex-shrink:0;user-select:none}
+.line.current{position:relative;background:#2e514b;box-shadow:inset 4px 0 #75e8a4}
+.line.current:before{position:absolute;content:'';left:10px;top:calc(50% - 5px);border-left:6px solid #83efaa;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.line.current .ln{color:#c1e8d2}
+.type{color:#82cfff}.keyword{color:#e396f8}.num{color:#ffc58c}.function{color:#ffde82}.comment{color:#9cbbac}
+.note{border-top:1.5px solid var(--dark-rule);min-height:75px;gap:9px;font:14px/1.7 "Microsoft YaHei",sans-serif;color:#dae8e6;padding:12px 16px;align-items:flex-start;background:#263441}
+.note svg{margin-top:3px}
+.note code{background:none;color:#8de4bb;padding:0;font-size:15px}
+.quiz{margin-top:24px;padding:20px 26px 25px}
+.quiz-top,.waiting,.dialog-head{justify-content:space-between}
+.quiz-top>div{gap:11px}
+.quiz h2{font-size:20px}
+.quiz-top img{width:30px}
+.count{font:700 14px var(--mono);color:#5d6b61;border-radius:6px;background:#f0f1e8;padding:4px 9px}
+.hint-btn{color:#78500c;background:#fff5c6;border:1.5px solid #c6a85e}
+.hint-btn:hover{background:#ffed91}
+.question{font-weight:600;font-size:18px;margin:16px 0 17px;line-height:1.6}
+.answers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.answer{font-size:17px;justify-content:flex-start;gap:13px;white-space:normal;text-align:left;min-height:57px;padding:9px 16px;background:#fff}
+.answer kbd{display:grid;place-items:center;border-radius:7px;background:#edf1e9;color:#435950;font:700 17px var(--mono);min-width:30px;height:30px}
+.answer span{overflow-wrap:anywhere}
+.answer.good,.yes{background:#ddf8df;color:#146542}
+.answer.good{border-color:#24633d}
+.answer.bad,.no{background:#ffe4da;color:#a7321c}
+.answer.good kbd,.answer.bad kbd{background:#fff}
+.answer svg{margin-left:auto}
+.quiz-result{gap:18px;flex-wrap:wrap}
+.quiz-result:not(:empty),.waiting{margin-top:20px}
+.feedback{flex:1;min-width:230px;padding:12px 16px;border-radius:10px;gap:9px;line-height:1.65}
+.hint{color:#694513;background:#fff2b9}
+.waiting{gap:20px;padding:12px 0}
+.waiting p{color:#55675c;margin-top:6px}
+footer,.map-foot{text-align:center;color:#748276;padding:24px 0 28px;font-size:13px}
+footer span{margin:0 9px}
+#toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:var(--ink);color:white;padding:11px 20px;border-radius:12px;transition:all .15s;font-weight:700;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+</style>
+  <style>
+dialog{color:var(--ink);max-height:89dvh;padding:0;width:min(540px,92vw);overflow:auto}
+dialog.wide{width:min(770px,93vw)}
+dialog::backdrop{background:#1a392f7a;backdrop-filter:blur(3px)}
+.dialog-head{position:sticky;top:0;background:var(--paper);z-index:3;border-bottom:2px solid #e1e8dc;padding:16px 24px}
+.dialog-head h2{gap:12px}
+.dialog-head img{width:30px}
+.dialog-head button{flex:none;width:32px;height:32px;box-shadow:none;border:none}
+.dialog-body,.paper-intro,.gap-box,.result{padding:24px}
+.dialog-body>p,.paper-intro>p,.result p{margin:8px 0 16px}
+.dialog-body>.btn{margin-top:8px}
+.dialog-body .answers{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:24px}
+.dialog-body .answer{font-size:15px}
+.dialog-body .feedback{margin-top:12px}
+.actions{margin-top:20px;gap:15px;flex-wrap:wrap;justify-content:flex-end}
+.cost{margin-top:12px;gap:16px;flex-wrap:wrap;font-weight:700}
+.tint{padding:15px 18px;margin-bottom:16px;background:#e8f6e7;color:#2c5c47;border-radius:10px;font-size:15px;line-height:1.85}
+.review-scene{container-type:inline-size;position:relative;width:55%;float:left;aspect-ratio:360/168;overflow:hidden;border-radius:10px}
+.review-source{width:43%;border-radius:10px;margin-left:57%;overflow:auto;max-height:225px;height:24cqw;font:14px var(--mono);background:#202b38;color:white;padding:6px 0}
+.review-source .line{font-size:12px}
+.review-source .ln{width:35px;padding-right:10px}
+.review-source .current:before{display:none}
+.dialog-body .question{clear:both;padding-top:6px}
+.regions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.biome{display:grid;place-items:center;background-size:cover;background-position:center;image-rendering:pixelated;min-height:142px;border-bottom:var(--line)}
+.biome h2{display:inline-block;padding:8px 16px;background:var(--paper);border:var(--line);border-radius:10px;box-shadow:0 3px var(--ink)}
+.map-item{width:100%;white-space:normal;justify-content:flex-start;text-align:left;padding:20px;gap:16px;border-top:1.5px solid #dee5d9}
+.map-item:hover,.map-item.selected{background:#e0f7e6}
+.map-item>b{background:#e4eddc;color:#245e46;border-radius:9px;padding:7px;font:700 17px var(--mono)}
+.map-item.selected>b{background:var(--frog)}
+.map-item>span{display:block;margin-right:auto}
+.map-item strong{display:block;font-size:18px}
+.map-item small{display:block;font-size:14px;color:#667765;font-weight:500;margin-top:5px}
+.map-item img{width:24px}
+.map-foot{font-size:15px;color:#506354}
+.exam-list,.result{margin-bottom:36px}
+.exam-intro{display:flex;align-items:center;gap:22px;background:#e1f7db;padding:20px 32px;flex-wrap:wrap}
+.exam-intro>div:first-of-type{flex:1;min-width:min(100%,250px)}
+.modes{display:flex;gap:14px;margin-left:auto}
+#writing{background:transparent;color:#effaff;display:block;margin:0;border:0;resize:vertical;font:16px/1.65 var(--mono);padding:8px 20px;tab-size:4}
+#writing::placeholder{color:#b4c2ce}
+#writing:focus{outline-offset:-3px}
+.comparison{padding:14px 0;max-height:68vh;overflow:auto}
+.comparison .line{font-size:15px}
+#check-result .paper-grid{margin-bottom:24px}
+.exam-intro p{margin-top:6px}
+.exam-intro img{width:62px}
+.exam-list .map-item{padding-inline:30px}
+.paper-grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+textarea{width:100%;resize:vertical;background:white;border:1.5px solid #a1b3a0;border-radius:8px;margin-top:12px;padding:10px}
+.paper-code{overflow:auto}
+.paper-code .editor-top{position:sticky;left:0}
+#fill-code{padding:16px 0}
+#fill-code .line{font-size:16px;line-height:1.68}
+.blank{background:#ffdc83;color:#2b321e;border-radius:4px;padding:0 5px;font-weight:bold}
+.gap-box{margin:24px 0}
+.gap-line{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.gap-line>b{flex:none}
+.gap-answers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%}
+.gap{white-space:normal;overflow-wrap:anywhere;min-height:44px;padding:6px;background:white;border:2px solid #b2bfb2;border-radius:8px;font:700 15px var(--mono)}
+.gap:hover{border-color:var(--green)}
+.gap.picked{background:#fff0c3;border-color:#90612d}
+.gap.right-answer{background:#c3f8cf;border-color:#207242}
+.gap.wrong-answer{background:#ffded8;border-color:#a73838}
+.result h3{margin-top:18px}
+@media(max-height:810px) and (min-width:961px){
+ .bar{height:64px}
+ .title-row{margin:18px 0}
+ .quiz{margin-top:19px;padding:14px 22px 19px}
+ .question{margin:10px 0 13px}
+ .answer{min-height:50px;padding-block:6px}
+ .controls{height:70px}
+ footer{padding:16px 0}
+ .editor-top{height:46px}
+ .line{line-height:1.4}
+ .note{min-height:65px;padding-block:9px}
+}
+@media(max-width:1150px){
+ .wrap{width:94%}
+ .bar{height:68px}
+ .workspace{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+ .controls{height:73px;padding:0 14px}
+ .status,.control-group{gap:7px}
+ .control-group .btn{padding-inline:10px}
+ .control-group .auto{min-width:110px}
+ .line{font-size:15px;line-height:1.41}
+ .note{font-size:13px;padding:10px 12px;min-height:65px}
+ .editor-top{height:45px}
+ .ln{width:44px;padding-right:14px}
+ .brand{font-size:22px;gap:6px}
+ nav{gap:4px}
+ nav button{padding:0 12px}
+ .tools{gap:9px}
+ .track b{width:12px}
+ .answer{padding:8px 12px;font-size:16px;gap:8px}
+}
+@media(max-width:960px){
+ .wrap{width:94%}
+ .bar{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px}
+ nav{order:3;width:100%;justify-content:center;gap:15px}
+ nav button{flex:1;max-width:220px}
+ .title-row{margin:20px 0 16px}
+ h1{font-size:24px}
+ .title{gap:10px}
+ .progress>span{display:none}
+ .workspace{grid-template-columns:1fr}
+ .control-group,.status{gap:12px}
+ .controls{height:69px;padding:0 18px}
+ .control-group .btn{padding-inline:16px}
+ .editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);grid-template-rows:auto 1fr}
+ .editor-top{grid-column:1/-1}
+ #source{height:auto;max-height:280px}
+ .note{border-top:none;border-left:1px solid var(--dark-rule);padding:16px;font-size:15px}
+ .quiz{margin-top:18px}
+ .answers,.regions,.gap-answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .paper-grid{grid-template-columns:1fr}
+ .paper-intro textarea{max-height:90px}
+}
+@media(max-width:640px){
+ .bar{padding:10px 0 8px}
+ .brand{font-size:19px}
+ .brand img{width:36px}
+ .tools{gap:8px}
+ .icon-button{width:32px;height:32px;border-radius:8px}
+ .tools .icon-button svg{width:17px}
+ .xp{border:none;padding-right:0;font-size:14px;gap:4px}
+ .xp img{width:20px}
+ nav{gap:4px}
+ nav button{font-size:14px;padding:0 5px;height:37px;gap:5px}
+ nav svg,.learn svg{width:17px}
+ .title-row{flex-wrap:wrap;gap:10px;margin:16px 0 13px}
+ .title{gap:8px;flex:1;flex-wrap:wrap}
+ .level-badge{font-size:13px;padding:6px 8px;border-radius:6px}
+ h1{font-size:20px}
+ h2,.quiz h2{font-size:17px}
+ h3{font-size:16px}
+ .learn{margin-left:auto;font-size:12px;gap:4px;padding:3px 6px}
+ .progress,footer{display:none}
+ .panel,dialog{border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+ .world .bubble{top:7%;font-size:3.1cqw;left:5%;padding:1.35cqw 2cqw}
+ .world .bubble.long,.tree .bubble{font-size:2.65cqw}
+ .world .tag{font-size:3.4cqw}
+ .controls{height:59px;padding:0 9px;gap:4px}
+ .status,.control-group{gap:6px}
+ .status{font-size:12px}
+ .status>div{border:none;padding-left:0;font:700 12px var(--mono);letter-spacing:-.5px}
+ .status>div strong{font-size:13px}
+ .status>div span{display:none}
+ .status button{width:25px}
+ .control-group{flex:1;justify-content:space-between}
+ .control-group .btn{padding:6px;gap:2px;font-size:13px;min-height:34px;border-radius:8px;flex:1}
+ .control-group .auto{min-width:90px}
+ .control-group svg{width:14px}
+ .editor{display:flex}
+ .editor-top{height:38px;padding:0 12px}
+ .editor-top strong{font-size:14px}
+ .editor-top svg{width:18px}
+ #source{padding:5px 0;max-height:205px;min-height:80px}
+ .line{font-size:14px;line-height:1.36}
+ .note{border-left:0;border-top:1px solid var(--dark-rule);padding:8px 12px;font-size:13px;min-height:0;gap:6px}
+ .quiz,.dialog-body,.paper-intro,.result,.gap-box{padding:15px}
+ .quiz{margin-bottom:28px}
+ .quiz-top img{width:25px}
+ .quiz-top>div{gap:7px}
+ .hint-btn,.count{font-size:12px}
+ .question{margin:12px 0;font-size:16px}
+ .answers{gap:11px}
+ .answer,.dialog-body .answer{font-size:14px;gap:7px;padding:8px;min-height:46px}
+ .answer kbd{height:23px;min-width:23px;font-size:14px}
+ .answer svg{display:none}
+ .waiting{align-items:start;flex-direction:column;gap:12px}
+ .dialog-head{padding:12px}
+ .dialog-head h2{font-size:17px}
+ .regions{grid-template-columns:1fr;gap:18px}
+ .biome{min-height:108px}
+ .review-scene{width:100%;float:none}
+ .review-source{width:100%;margin:8px 0;height:auto;max-height:182px}
+ .exam-list .map-item,.map-item,.exam-intro{padding:16px;gap:11px;font-size:14px}
+ .map-item strong{font-size:16px}
+ .map-item small{font-size:12px}
+ .exam-intro img{width:44px}
+ .gap-line{align-items:start;flex-direction:column;gap:8px}
+ .gap{font-size:13px}
+ #fill-code .line{font-size:14px}
+ .title-row>.btn{font-size:13px;min-height:34px}
+ .title-row:has(>.modes) .title{flex-basis:100%}
+}
+@media(max-width:385px){
+ .status>div{display:none}
+ .controls{gap:3px;padding:0 6px}
+ .control-group{gap:5px}
+ .control-group .btn{font-size:12px;padding-inline:4px}
+ .bar .brand{font-size:17px}
+ .bar .brand img{width:30px}
+ .tools{gap:5px}
+ nav button{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+</style>
+  <style>
+.school{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start;gap:26px;margin:29px 0 40px}
+.syllabus{position:sticky;top:16px;padding:20px 15px 12px;max-height:calc(100dvh - 40px);overflow:auto;scrollbar-width:thin}
+.syllabus-title,.syllabus h2,.theory h2,.course-heading,.lesson-arrows,.explain,#lesson-controls,.lesson-play,.samples,.course-footer{display:flex;align-items:center;gap:10px}
+.syllabus-title,.course-heading,#lesson-controls,.course-footer{justify-content:space-between}
+.syllabus h2{font-size:18px}
+.syllabus-title>b{font:700 14px var(--mono);color:var(--green)}
+.course-progress{border:1px solid #98b797;background:#e5efda;margin:12px auto 17px;height:9px;border-radius:6px;overflow:hidden}
+.course-progress div{height:100%;background:#40c385}
+.topic-search{display:flex;align-items:center;gap:6px;border:1.5px solid #b6c4b0;border-radius:8px;color:var(--muted);background:#fcfcf5;padding:7px 9px;margin-bottom:9px}
+.topic-search input{width:0;flex:auto;font:inherit;font-size:14px;border:none;background:none;outline:none}
+.topic-search:focus-within{outline:2px solid var(--green)}
+.chapter,.topic{width:100%;text-align:left}
+.chapter{justify-content:space-between;border-top:1px solid #dee6d9;padding:15px 6px;font-size:15px}
+.chapter:first-child{border:0}
+.chapter[aria-expanded=true]{padding-bottom:9px}
+.chapter[aria-expanded=true] svg{transform:rotate(90deg)}
+.topic{justify-content:start;gap:10px;padding:10px 9px;font-size:14px;color:#506158;border-radius:8px;white-space:normal}
+.topic b{font:700 15px var(--mono);opacity:.8}
+.topic svg{margin-left:auto;color:var(--green)}
+.topic[aria-current]{background:#d3f5dc;color:#0d6743}
+.topic:hover,.chapter:hover,.lesson-arrows button:enabled:hover,.rewind:hover{color:var(--green);background:#eaf6df}
+.topic+.chapter{margin-top:9px}
+.no-topics{font-size:14px;padding:8px}
+.course{min-width:0}
+.course .open-menu{display:none}
+.course-heading{margin:2px 0 12px}
+.course-heading h1{font-size:27px}
+.course-heading .level-badge{font-size:16px}
+.lesson-arrows{gap:6px;font-size:14px}
+.lesson-arrows button{padding:5px 8px;gap:3px;border-radius:7px}
+.lesson-arrows button:disabled{opacity:.42}
+.goal{margin:0 0 17px;font-size:16px;line-height:1.8}
+.playground{display:grid;grid-template-columns:1.08fr 1fr}
+#lab-art{container-type:inline-size;min-height:263px;position:relative;isolation:isolate}
+.classroom-art .mini-land{position:absolute;inset:0;background-size:cover;background-position:center bottom;z-index:-1}
+.classroom-art .hero{width:17%;left:21%;bottom:25%}
+.classroom-art .bubble{font-size:3.45cqw;top:16%;left:6%;padding:1.75cqw 2cqw;max-width:39%;border-width:.56cqw;border-radius:2.1cqw}
+.classroom-art .bubble:before{left:10cqw;width:4cqw;height:3.4cqw}
+.classroom-art .bubble:after{left:10.55cqw;width:3.45cqw;height:3cqw}
+.crt{position:absolute;bottom:25%;left:47%;width:42%;filter:drop-shadow(0 .8cqw #3d432878)}
+.monitor{padding:2cqw 2.15cqw 4.6cqw;background:#f9df9d;border:.8cqw solid #312f25;border-radius:2.5cqw;box-shadow:inset .68cqw .9cqw #fff4ce,inset -.88cqw -1cqw #bc884f}
+.display{background:#193b3a;color:#9fffa8;height:19cqw;border-radius:1.5cqw;border:.72cqw solid #35392f;box-shadow:0 .6cqw #fff4c4,inset .7cqw 1.1cqw #142f32;display:grid;place-items:center;white-space:pre;text-shadow:0 0 1.5cqw #79f8a466;font:700 5.5cqw/1.2 var(--mono)}
+.display i{height:1cqw;width:2.8cqw;background:#aaffa0;display:inline-block;animation:blink-caret 1.3s steps(1) infinite}
+@keyframes blink-caret{65%{opacity:.35}}
+.vents{position:absolute;left:4cqw;top:23.6cqw;width:8cqw;height:1.5cqw;background:repeating-linear-gradient(90deg,#624831 0 .8cqw,transparent .8cqw 1.6cqw)}
+.led{background:#92fe75;position:absolute;right:4cqw;top:23.35cqw;border:.45cqw solid #364029;height:1.95cqw;width:3.5cqw}
+.foot{background:#bd8b57;border:.7cqw solid #312f25;border-top:0;height:3cqw;width:40%;margin:auto;position:relative}
+.foot:after{content:'';position:absolute;bottom:-2cqw;left:-40%;right:-40%;height:1.6cqw;background:#ffe4a9;border:.65cqw solid #312f25;border-radius:1cqw 1cqw 0 0}
+.output-tag,.printed,.lab-cell span{background:#233a31;color:white;position:absolute;white-space:nowrap;font:bold 3.2cqw/1.4 var(--mono);padding:.5cqw 2cqw;border-radius:1cqw;left:50%;transform:translateX(-50%)}
+.output-tag{top:115%;font-family:inherit;font-size:2.9cqw}
+.memory .hero{left:11%;width:14%}
+.memory .bubble{left:3%;max-width:28%;font-size:3.2cqw;top:10%}
+.memory .bubble:before{left:6cqw}
+.memory .bubble:after{left:6.6cqw}
+.lab-cells{position:absolute;left:22%;width:75%;bottom:32%;display:flex;align-items:end;justify-content:center;gap:1cqw}
+.lab-cells>svg{position:absolute;bottom:100%;left:0;width:100%;height:17cqw;overflow:visible}
+.lab-cells:has(svg) .lab-cell{flex:1}
+.lab-cell{position:relative;padding:0 .4cqw;width:18cqw;min-width:0;display:grid;place-items:center;height:14cqw;border:.6cqw solid var(--ink);background:#fff8dc;border-radius:1.7cqw;box-shadow:0 .8cqw #2e4032,inset 0 -1cqw #f2cc8b}
+.lab-cell.changed{background:#ffe66d;animation:pop .32s ease-out}
+.lab-cell b{font:700 6cqw var(--mono)}
+.lab-cell b.small{font-size:3.9cqw}
+.lab-cell span{top:116%;padding:.45cqw 1cqw;min-width:8cqw;text-align:center}
+.dense .lab-cell span{font-size:3.05cqw}
+.printed{bottom:2.9%;font-size:3cqw;background:#162f33}
+.printed samp{font-weight:700;color:#99ffbc;font-size:3.6cqw}
+.lab-code{border-left:var(--line);display:flex;flex-direction:column;overflow:hidden}
+.lab-code .editor-top{height:46px;font-size:14px}
+.lab-code .editor-top strong{font-size:15px}
+#demo-source{height:0;flex:auto;overflow:auto;position:relative;scrollbar-width:thin;scrollbar-color:#5f7076 transparent;padding:14px 0}
+#demo-source .line{font-size:16px;line-height:1.6}
+#demo-source .ln{width:46px;padding-right:15px}
+.explain{min-height:63px;padding:10px 18px;line-height:1.65;font-size:15px;gap:14px;background:#f0f8e8;border-top:var(--line)}
+.explain b{white-space:nowrap;color:#146445;font-size:14px;border-right:1px solid #aec1a5;padding-right:13px}
+#lesson-controls{border-top:1px solid #cbdbc4;padding:15px 17px 18px;flex-wrap:wrap;gap:14px}
+.samples{gap:3px;padding:3px;background:#f1f0e6;border:1px solid #c8cfc1;border-radius:9px}
+.samples button{font-size:14px;min-height:32px;border-radius:6px;color:#5e6d62;padding:3px 12px}
+.samples [aria-pressed=true]{color:#22442c;background:white;box-shadow:0 1px 3px #48644250}
+.lesson-play{margin-left:auto}
+.lesson-play .btn{padding:7px 13px;min-height:38px;font-size:14px}
+.lesson-play .primary{min-width:116px}
+.rewind{padding:7px}
+.theory{padding:21px 24px 23px;margin-top:22px}
+.theory h2{font-size:19px}
+.theory dl{margin:6px 0 4px}
+.theory dl>div{display:grid;grid-template-columns:175px 1fr;gap:18px;padding:13px 0;align-items:baseline}
+.theory dl>div+div{border-top:1px dashed #d6ddcf}
+.theory dt{font-size:15px;overflow-wrap:anywhere}
+.theory dt code{font-size:14px}
+.theory code{white-space:pre-wrap;overflow-wrap:anywhere}
+.theory dd{margin:0;font-size:15px;line-height:1.85}
+.theory .feedback{font-size:14px}
+.course .answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+.course .answer{font-size:15px;min-height:48px}
+.course-footer{margin-top:23px;flex-wrap:wrap;gap:12px}
+.course-footer button{white-space:normal}
+@media(max-width:1150px){
+ nav button{padding-inline:9px;font-size:15px}
+ .school{grid-template-columns:219px minmax(0,1fr);gap:17px}
+ .syllabus{padding-inline:10px}
+ #demo-source .line{font-size:14px}
+ .samples button{padding-inline:6px}
+ .lesson-play{gap:7px}
+ .lesson-play .btn{padding-inline:8px}
+ .lab-code .editor-top{height:40px}
+ #lab-art{min-height:228px}
+ .theory dl>div{grid-template-columns:160px 1fr}
+}
+@media(max-width:960px){
+ .school{display:block;margin-top:18px}
+ .syllabus{position:relative;top:0;display:none;max-height:60dvh;margin-bottom:20px}
+ .syllabus.expanded{display:block}
+ .course-heading .title{margin-right:auto}
+ .course .open-menu{display:inline-flex}
+ #lab-art{min-height:0;aspect-ratio:1.72}
+ .course-heading h1{font-size:23px}
+ .lesson-arrows{gap:3px}
+ .lesson-arrows button{padding:3px 5px}
+ .course-heading{gap:7px}
+}
+@media(max-width:700px){
+ .course .lesson-arrows{display:none}
+ .playground{display:block}
+ #lab-art{aspect-ratio:2}
+ .lab-code{border-left:none;border-top:var(--line)}
+ #demo-source{height:auto;max-height:200px;padding:7px 0}
+ #demo-source .line{line-height:1.44}
+ .lab-code .editor-top{height:35px}
+ .course-heading .level-badge{font-size:13px}
+ .course-heading h1{font-size:19px}
+ .goal{font-size:14px;margin-bottom:12px}
+ .explain{padding:10px;gap:7px;font-size:14px}
+ .explain b{font-size:12px;padding-right:7px}
+ #lesson-controls{padding:10px 8px 14px;gap:12px;justify-content:center}
+ .lesson-play{width:100%;justify-content:center;gap:6px;margin:0}
+ .lesson-play .btn{flex:1;max-width:130px;padding:4px;gap:2px;min-height:35px;font-size:13px}
+ .lesson-play .primary{min-width:92px}
+ .lesson-play svg{width:14px}
+ .rewind{padding:3px}
+ .samples button{font-size:13px;padding:3px 10px;min-height:28px}
+ .theory{margin-top:18px;padding:14px}
+ .theory dl>div{display:block;padding:10px 0}
+ .theory dd{margin-top:5px;font-size:14px}
+ .course-footer{margin-top:18px;flex-direction:column;align-items:stretch}
+}
+@media(max-width:640px){
+ nav{gap:2px}
+ nav button{flex:1;font-size:13px;padding:0 3px;gap:3px}
+ nav svg{width:15px}
+ .course .answers{grid-template-columns:1fr}
+}
+@media(max-width:410px){
+ nav button{font-size:12px}
+ nav svg{display:none}
+ .lesson-play .btn{font-size:12px}
+ .course .open-menu svg{display:none}
+ .course-heading h1{font-size:17px}
+ .course-heading .title{gap:6px}
+}
+
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <button class="brand" data-action="play"><img id="logo" class="pixel" alt="">C 语言大冒险</button>
+      <nav aria-label="游戏导航">
+        <button data-action="classroom"><i data-i="book"></i>基础课堂</button>
+        <button data-action="play"><i data-i="game"></i>闯关学习</button>
+        <button data-action="map"><i data-i="map"></i>关卡地图</button>
+        <button data-action="exam"><i data-i="cap"></i>408 训练场</button>
+      </nav>
+      <div class="tools">
+        <button class="xp" data-action="records" title="学习记录与错题本"><img id="xp-star" alt="" class="pixel"><span id="xp">0 XP</span></button>
+        <button data-action="sound" id="sound" class="icon-button" title="切换音效"></button>
+        <button data-action="records" class="icon-button" aria-label="学习记录与错题本" title="学习记录与错题本"><i data-i="notebook"></i></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="main"></main>
+  <div id="toast" role="status"></div>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <noscript>请在浏览器中启用 JavaScript，再开始冒险。</noscript>
+<script>
+/* Pixel sprites and scenery, drawn on a small integer grid. */
+(() => {
+  const canvas = (w,h) => Object.assign(document.createElement('canvas'),{width:w,height:h});
+  function surface(w,h) {
+    const img=canvas(w,h), c=img.getContext('2d');
+    const r=(x,y,w,h,color)=>{c.fillStyle=color; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+    function oval(x,y,rx,ry,color,step=1){
+      for(let z=-ry;z<=ry;z+=step){
+        const d=Math.round(rx*Math.sqrt(Math.max(0,1-z*z/(ry*ry)))/step)*step;
+        r(x-d,y+z,d*2,step,color);
+      }
+    }
+    return {img,c,r,oval};
+  }
+  const palette={
+    '#':'#27312f',Y:'#ffda47',O:'#ef9a24',W:'#fff7b5',A:'#ffb92b',R:'#ee5735',D:'#bf3828',P:'#fe9261',
+    w:'#ffffff',g:'#319752',G:'#75d848',l:'#c4f75d',o:'#eb7328',a:'#ffc145',
+    b:'#2b5847',B:'#4ab975',m:'#a5ee9c',s:'#72381e',f:'#fff9ed',t:'#5d351c'
+  };
+  function sprite(rows,p=palette){
+    let {img,r}=surface(Math.max(...rows.map(row=>row.length)),rows.length);
+    rows.forEach((row,y)=>[...row].forEach((cell,x)=>{if(p[cell])r(x,y,1,1,p[cell]);}));
+    return img.toDataURL();
+  }
+  const duck=[
+    '            ####         ',
+    '      #### #lGGG#        ',
+    '     #lGGG##GGg#         ',
+    '      #ggGG#g##          ',
+    '       ####g#            ',
+    '         ##g######       ',
+    '       ##YYYYYYYYY##     ',
+    '      #YYWWWWYYYYYYY#    ',
+    '     #YYWWYYYYYYYYYYY#   ',
+    '     #YWYYYYYYYYYYYYY#   ',
+    '    #YYWYYYYYYYYYYYYYY#  ',
+    '    #YYYYYYY##YYYYY##Y#  ',
+    '    #YYYYYYY##YYYYY##Y#  ',
+    '    #YYYYYYY##YY###YY### ',
+    '    #YYYYYPPYYY#aaa##Pa# ',
+    '     #AYYYYYYYYY####YY## ',
+    '      #AYYYYYYYYYYYY##   ',
+    '  ######OAAYYYYYYA##     ',
+    ' #RRRR#RR#########R#     ',
+    '#RRRD#DRRRRRRRRRRRD#     ',
+    ' ###D#A##DDDRRRDD##      ',
+    '  #R#YYYY########AY#     ',
+    '  ###YYYYYY#YWWWWWY#     ',
+    ' ##Y#AAYYY#YWWWWWWY#     ',
+    ' #YYY#AAA#YYWWWWWWY#     ',
+    '  #YYY###YYYWWWWWA#      ',
+    '   ##AAYYYYYYYYYA#       ',
+    '     ##OOOOOOOO##        ',
+    '      ##########         ',
+    '      #oaa#  #oaa#       ',
+    '      #####  #####       '
+  ];
+  const art={
+    duck:sprite(duck),
+    blink:sprite(duck.map((row,i)=>[11,12].includes(i)?row.replaceAll('#','Y').replace(/^    Y/,'    #').replace(/Y  $/,'#  '):row)),
+    face:sprite(duck.slice(0,17).concat(['       ############  ','       #RRRRRRRRRD#','        ##########']).map(row=>row.slice(3))),
+    star:sprite([
+      '       ##       ','      #WW#      ','      #WY#      ','     #WYYY#     ',
+      ' ####WYYYY####  '.replace('  ','# '),'#WWWWYYYYYYYYYA#','#WYYYYYYYYYYYYO#',
+      ' #YYYYYYYYYYAO# ','  #YY#YYYY#YO#  ','   #Y#YYYY#A#   ',
+      '   #YYYYYYYA#   ','  #WYYYYYYAAO#  ','  #YYYAAAYYAO#  ',
+      '  #YA##  ##AO#  ','  ###      ###  '
+    ]),
+    block:sprite(['  ############  ',' #WWWWWWWWWWWW# ','#WYYYYYYYYYYYYA#','#WY#YYYYYYYY#YA#','#WYYYY####YYYYA#','#WYYY##ww##YYYA#','#WYYY##YY##YYYA#','#WYYYYYY##YYYYA#','#WYYYYY##YYYYYA#','#WYYYYY##YYYYYA#','#WYYYYYYYYYYYYA#','#WYYYYY##YYYYYA#','#WY#YYYYYYYY#YA#','#AYYYYYYYYYYYY+#',' #OOOOOOOOOOOO# ','  ############  ']),
+    flag:sprite(['  ##           ',' #WW#          ','  ##########   ','  #w#RRRRRRR## ','  #w#RRRRRRRD# ','  #w#RRRRRRR#  ','  #w#DDD##RRD# ','  #w####  #### ','  #w#          ','  #w#          ','  #w#          ','  #w#          ',' ##w##         ','#ggGGG##       ','#########      ']),
+    arrow:sprite(['   #####   ','   #WWY#   ','   #WYY#   ','####WYY####','#WWYYYYYYA#',' #YYYYYYO# ','  #YYYYO#  ','   #YAO#   ','    #O#    ','     #     '])
+  };
+  function crate(){
+    const {img,r}=surface(38,36);
+    const edge='#502d20',brown='#9b4c22',shade='#c56a26',mid='#e89037',light='#ffbe55',shine='#ffe68f';
+    r(1,1,36,34,edge);r(0,2,38,32,edge);r(2,0,34,36,edge);
+    r(1,2,36,31,mid);r(2,1,34,32,light);
+    r(3,1,32,1,shine);r(2,2,1,30,shine);
+    r(1,32,36,2,brown);r(2,34,34,1,brown);r(2,32,34,1,shade);
+    r(1,5,36,26,brown);r(2,6,34,24,shade);r(5,5,28,26,edge);
+    r(6,6,26,24,brown);
+    for(let i=0;i<3;i++){
+      r(6,i*8+7,26,7,mid);r(7,i*8+7,24,1,'#ffac47');
+      r(7,i*8+13,25,1,'#db7c29'); r(8+i*7,11+i*8,4,1,'#e1822c');
+      r(9+i*7,10+i*8,6,1,'#f3a344');
+    }
+    r(1,6,4,24,mid);r(2,6,2,24,light);r(33,6,3,24,mid);r(33,6,2,23,light);
+    r(1,30,35,2,mid);r(2,30,34,2,light);r(3,30,31,1,shine);
+    r(5,5,28,1,'#7e3b21');r(3,4,30,1,'#f7a13b');
+    [2,34].forEach(x=>[2,30].forEach(y=>{r(x,y+1,2,2,brown);r(x,y,2,2,edge);r(x,y,1,1,'#dba46e');}));
+    [7,23,27].forEach((x,i)=>{r(x,2+i%2,4,1,'#ffce66');r(36-x,31,3,1,'#f19835');});
+    return img.toDataURL();
+  }
+  art.crate=crate();
+  function landscape(zone=0) {
+    const {img,c,r,oval}=surface(360,168);
+    let seed=4763;
+    function rand(min,max){seed=seed*16807%2147483647;return min+Math.floor((seed/2147483647)*(max-min+1));}
+    const skies=[['#71cef6','#bcf1fc','#fffbd5'],['#83bbfa','#e0e8fc','#fff8dc'],['#feae87','#ffdb9b','#fffad3']][zone];
+    let gradient=c.createLinearGradient(0,0,0,114);
+    skies.forEach((v,i)=>gradient.addColorStop(i/2,v));r(0,0,360,168,gradient);
+    const cloud=(x,y,k)=>{
+      const bar=(a,b,w,h,col)=>r(x+a*k,y+b*k,w*k,h*k,col);
+      const white='#ffffee',blue='#def6f6';
+      bar(-3,0,50,2,blue);bar(1,-2,43,3,blue);bar(5,-5,31,4,blue);
+      bar(12,-8,22,6,white);bar(15,-11,16,5,white);bar(18,-13,9,3,white);
+      bar(6,-6,10,5,white);bar(3,-4,31,3,white);bar(0,-2,28,2,white);
+      bar(31,-6,9,4,white);bar(40,-4,3,3,white);bar(42,-2,5,2,white);
+      bar(50,0,6,2,white);bar(20,4,9,1,white);bar(-10,0,4,1,white);
+    };
+    cloud(-27,29,1.6);cloud(151,44,.85);cloud(201,23,1);cloud(269,45,1.25);cloud(326,20,1);
+    for(let i=0;i<19;i++)r(rand(0,357),rand(5,59),rand(3,13),1,'#ffffff62');
+    for(const [x,y] of [[179,15],[255,35],[263,12],[323,29],[139,52],[52,27],[82,52]]){
+      r(x-2,y,5,1,'#ffffef');r(x,y-2,1,5,'#ffffef');
+    }
+    function mountain(x,y,w,h,lit,shadow,haze){
+      for(let z=0;z<h;z+=2){
+        const half=Math.round(w*(.07+.9*Math.pow(z/h,.86))*.5)*2;
+        let a=Math.round((Math.sin(z*.16)+Math.sin(z*.32))*1.6)*2;
+        r(x-half+a,y+z,2*half,2,lit);
+        r(x+Math.round(z*.24)+a,y+z,Math.max(0,half-Math.round(z*.24)),2,shadow);
+        if(z>7&&z<h*.8){
+          const size=Math.round(Math.sin(z*.21+1)*4+z*.21);
+          r(x-half+a+4,y+z,size,2,haze);
+        }
+      }
+    }
+    const mountains=[['#92dadd','#72c8d5','#aae6e3'],['#a7c3e9','#90acda','#c7d7f1'],['#ecc6a3','#d3a299','#f7daaa']][zone];
+    for(let [x,y,w] of [[12,43,90],[60,35,85],[111,54,60],[154,67,61],[204,53,57],[250,31,76],[300,54,70],[354,34,85]])mountain(x,y,w,120-y,...mountains);
+    const far=zone===2?'#98b598':zone===1?'#69b3bd':'#58c4b1';
+    const near=zone===2?'#649682':zone===1?'#468fa7':'#38a697';
+    for(let layer=0;layer<2;layer++){
+      let col=layer?near:far;
+      for(let x=0;x<360;x+=2){
+        const y=Math.round(75+19*layer+7*Math.sin(.041*x+1+layer)-9*Math.cos(.021*x)+rand(-1,1));
+        r(x,y,2,128-y,col);
+        if(rand(0,2)) {
+          const h=rand(3,10);
+          r(x,y-h,1,h+1,col);r(x-1,y-h+3,3,h,col);r(x-2,y-h+6,5,h,col);
+        }
+      }
+    }
+    function bush(x,y,s,colors){
+      const [edge,shade,leaf,light]=colors;
+      oval(x,y,s,s*.7|0,edge,2);oval(x,y-2,s-2,s*.68|0,shade,2);
+      oval(x-1,y-s*.25,s-3,s*.47|0,leaf,2);
+      for(let i=0;i<s*.8;i++){
+        let dx=rand(3-s,s-3),top=y-Math.sqrt(s*s-dx*dx)*.7;
+        r(x+dx,top+rand(0,3),rand(2,4),2,light);r(x+dx-1,top+s*.4+rand(0,3),rand(2,4),2,shade);
+      }
+    }
+    const green=['#237457','#3d9d50','#78c946','#b4e650'], lime=['#459443','#70bc36','#a1db44','#e0f669'];
+    for(let x=0;x<380;x+=rand(7,17)){
+      bush(x,111,rand(10,20),rand(0,2)?green:lime);
+    }
+    function tree(x,y,s){
+      const wood='#62452d',bark='#aa6838';
+      r(x-6,y,12,121-y,wood);r(x-4,y,8,121-y,bark);r(x-3,y,2,121-y,'#df8b4c');
+      for(let i=0;i<6;i++){r(x-6-i,109+i*2,12+i*2,2,wood);r(x-4-i,109+i*2,8+i*2,2,bark);}
+      for(let i=0;i<12;i++)r(x+5+i,y+24-i,5,7,wood);
+      const forest=['#205e45','#288353','#40aa4b','#85da43'];
+      bush(x,y+4,s+4,forest);bush(x-12,y+5,s*.68|0,forest);bush(x+14,y+8,s*.61|0,forest);
+      bush(x+2,y-8,s,green);bush(x-10,y-12,s*.65|0,green);bush(x+7,y-20,s*.68|0,lime);
+    }
+    tree(344,69,24);tree(12,67,25);tree(367,48,23);tree(-13,54,25);
+    for(let x of [-1,12,25,331,346,360])bush(x,110,rand(10,16),rand(0,1)?lime:green);
+    r(0,113,360,24,'#98d941');r(0,116,360,15,'#aee84a');r(0,131,360,1,'#78c535');
+    for(let i=0;i<190;i++){
+      const x=rand(0,360),y=rand(113,132);
+      r(x,y,rand(2,6),1,['#cdee59','#daf560','#94d440','#83c640'][i%4]);
+      if(i%4===0){r(x,y-2,1,2,'#76be37');r(x+2,y-1,1,2,'#76be37');}
+    }
+    r(0,134,360,34,'#af6a38');
+    for(let i=0;i<360;i+=6){
+      let y=rand(139,144);
+      r(i,135,6,33,'#bd7540');r(i,135,6,y-131,'#744330');r(i,134,6,y-133,'#385a2d');
+      r(i,134,6,y-135,'#4d982f');r(i,132,6,y-135,'#81ca32');r(i,131,6,rand(2,5),'#b6ef40');
+    }
+    for(let i=0;i<165;i++){
+      const x=rand(0,356),y=rand(147,168);
+      r(x,y,rand(2,6),rand(1,3),['#964f32','#d98c4c','#e49b54','#a35f36'][i%4]);
+    }
+    const petals=['#fffae1','#ff7b60','#ffe33b','#fff8f1'];
+    for(let [x,y] of [[4,126],[12,120],[20,126],[33,116],[87,125],[94,122],[100,114],[316,122],[322,117],[333,129],[341,123],[352,118],[359,127]]){
+      r(x,y-4,1,6,'#387e3c');r(x-2,y-1,2,1,'#489634');r(x+1,y-2,2,1,'#489634');
+      const color=petals[rand(0,3)];r(x-1,y-6,3,5,color);r(x-2,y-5,5,3,color);r(x,y-4,2,2,'#fb9f1f');
+    }
+    return img.toDataURL();
+  }
+  art.land=Array.from({length:3},(_,i)=>landscape(i));
+  window.ART=art;
+})();
+
+</script>
+<script>
+(() => {
+  "use strict";
+
+  function frame(line, note, view, quiz) {
+    return quiz ? { line, note, view, quiz } : { line, note, view };
+  }
+
+  function vars(names, values, active = [], arrows = [], stats = []) {
+    const cells = names.map((name, i) => [name, String(values[i])]);
+    return { kind: "vars", cells, active, arrows, stats };
+  }
+
+  // 只把已经生效的赋值显示出来。问号表示此时还不能读取这个变量。
+  function branchLevel() {
+    const state = (a = "?", b = "?", max = "?", active) =>
+      vars(["a", "b", "max"], [a, b, max], active);
+    return {
+      title: "分支判断",
+      concept: "用 if 和 else 从两个整数中选出较大的数。",
+      intro: "把 `if` 读作“如果”，`else` 读作“否则”。圆括号里写判断条件，花括号里写要执行的语句。条件成立就走第一条路，条件不成立就走第二条路。每次只走其中一条。",
+      code: [
+        "int a = 3, b = 7;",
+        "int max;",
+        "if (a > b) {",
+        "    max = a;",
+        "} else {",
+        "    max = b;",
+        "}"
+      ],
+      frames: [
+        frame(0, "准备三个格子。让 a 和 b 比大小，用 max 记录结果。", state()),
+        frame(1, "一行可以声明两个整数。现在 a 是 3，b 是 7。", state(3, 7, "?", [0, 1])),
+        frame(2, "声明了 max，还没给它赋值。问号可不能当作 0。", state(3, 7, "?", [2]), {
+          q: "接下来判断 a > b，会走哪条路？",
+          options: ["只走 if 分支", "只走 else 分支", "两条都走", "两条都跳过"],
+          answer: 1,
+          hint: "把 a 和 b 换成格子里的数字，读一遍“大于”。",
+          why: "3 大于 7 不成立，所以执行 else 里的语句。",
+          wrong: ["只有 a 更大时才走 if。", "", "if 和 else 只会选一个。", "有 else 时，条件不成立就走它。"]
+        }),
+        frame(3, "3 > 7 不成立，跳过第 4 行，进入 else 分支。", state(3, 7, "?", [0, 1]), {
+          q: "执行 max = b 后，哪个格子会被写入？",
+          options: ["a", "b", "max", "b 和 max"],
+          answer: 2,
+          hint: "先读等号右边，再写入等号左边。",
+          why: "等号左边的 max 接收 7。读取 b 的值不会改变 b。"
+        }),
+        frame(6, "把 b 的值复制给 max。两个输入都保留了原值。", state(3, 7, 7, [2]), {
+          q: "如果改成 a = 7、b = 7，会选中哪条赋值语句？",
+          options: ["max = b;", "max = a;", "两条都执行", "都不执行"],
+          answer: 0,
+          hint: "`>` 表示大于，`>=` 才表示大于或等于。",
+          why: "7 > 7 不成立，还是执行 else 里的 max = b。"
+        })
+      ],
+      exam: {
+        topic: "比较与分支选择",
+        idea: "先写出要保留的结果，再列出比较条件。求较大值时，两数相等可以任选一个。若题目要求保留先出现的位置，就要单独考虑等号。",
+        time: "O(1)", space: "O(1)",
+        cost: "比较一次、赋值一次，只用一个额外的整数记录结果。"
+      },
+      challenge: {
+        q: "保留两个分支里的赋值语句，把任务改成求较小值。条件该怎么写？",
+        options: ["a > b", "a == b", "a >= b", "a < b"],
+        answer: 3,
+        hint: "第一个分支会选 a。试着读一遍这些符号，`<` 表示小于，`==` 表示相等。",
+        why: "a 更小时选 a，其余情况选 b。相等时选 b 也正确。"
+      }
+    };
+  }
+
+  function loopLevel() {
+    const state = (sum = "?", i = "?", active) => vars(["sum", "i"], [sum, i], active);
+    return {
+      title: "循环累加",
+      concept: "跟着计数器 i，把 1、2、3 依次加到 sum 里。",
+      intro: "`for` 括号里的三段依次写起点、继续条件和每轮结束后的动作。起点只设一次。每轮先检查条件，成立才执行花括号里的语句。这里 `i++` 让 i 增加 1，`<=` 表示小于或等于。",
+      code: [
+        "int sum = 0;",
+        "int i;",
+        "for (i = 1; i <= 3; i++) {",
+        "    sum = sum + i;",
+        "}"
+      ],
+      frames: [
+        frame(0, "把 sum 当作记分牌，i 表示本轮要加的数。", state()),
+        frame(1, "记分牌从 0 开始，第一次加法就有了起点。", state(0, "?", [0])),
+        frame(2, "给计数器 i 留一个整数格子，起点在下一行设置。", state(0, "?", [1])),
+        frame(3, "先令 i = 1。1 ≤ 3，进入第 1 轮。", state(0, 1, [1]), {
+          q: "马上执行 sum = sum + i，sum 将变成多少？",
+          options: ["0", "3", "2", "1"],
+          answer: 3,
+          hint: "等号右边用的是 sum 的旧值和本轮的 i。",
+          why: "先算右边的 0 + 1，再把结果 1 写回 sum。"
+        }),
+        frame(4, "第 1 轮加上 1，sum 从 0 变成 1。", state(1, 1, [0])),
+        frame(3, "执行 i++，i 变成 2。2 ≤ 3，进入第 2 轮。", state(1, 2, [1])),
+        frame(4, "第 2 轮加上 2，sum 变成 1 + 2 = 3。", state(3, 2, [0]), {
+          q: "回到第 3 行后，接下来会发生什么？",
+          options: ["i 重置为 1", "i 变成 3，继续", "i 变成 3，结束", "sum 清零"],
+          answer: 1,
+          hint: "每轮结束后先执行 i++，再检查 i <= 3。",
+          why: "i 从 2 变成 3。等于 3 也满足条件，所以还要再加一次。",
+          wrong: ["i = 1 只在最开始执行。", "", "<= 包括相等的情况。", "sum = 0 在循环外，只执行一次。"]
+        }),
+        frame(3, "i 增加到 3。3 ≤ 3，进入第 3 轮。", state(3, 3, [1])),
+        frame(4, "第 3 轮加上 3，sum 得到 1 + 2 + 3 = 6。", state(6, 3, [0])),
+        frame(3, "i 又增加了 1。4 ≤ 3 不成立，循环结束。", state(6, 4, [1]), {
+          q: "第 4 行的加法总共执行了几次？",
+          options: ["1 次", "2 次", "3 次", "4 次"],
+          answer: 2,
+          hint: "只数真正进入循环体的轮次。",
+          why: "i 为 1、2、3 时各加一次。i 为 4 时只判断条件，没有做加法。"
+        })
+      ],
+      exam: {
+        topic: "循环边界与执行次数",
+        idea: "在草稿上列出 i 的起点和最后一个满足条件的值。若从 1 累加到 n，每轮结束时 sum 都等于从 1 到当前 i 的和。",
+        time: "O(n)", space: "O(1)",
+        cost: "把上限 3 换成正整数 n，加法执行 n 次。始终只需要 sum 和 i 两个整数。"
+      },
+      challenge: {
+        q: "只把循环条件改成 i < 3，退出时 sum 等于多少？",
+        options: ["3", "6", "2", "4"],
+        answer: 0,
+        hint: "< 表示严格小于。写下所有满足条件的 i。",
+        why: "只有 1 和 2 小于 3。循环做两次加法，结果为 3。"
+      }
+    };
+  }
+
+  function arrayLevel() {
+    const values = [-3, -8, -2, -6];
+    const state = (max, i, active = []) => ({
+      kind: "array",
+      values: max === undefined && i === undefined ? values.map(() => "?") : values.slice(),
+      active,
+      marks: Number.isInteger(i) && i < values.length ? { i } : {},
+      stats: [
+        ...(max === undefined ? [] : ["max = " + max]),
+        ...(i === undefined ? [] : ["i = " + i])
+      ]
+    });
+    return {
+      title: "数组找最大值",
+      concept: "从左到右扫描数组，记住目前见过的最大值。",
+      intro: "数组把同类型的数据排成一行。方括号里的编号叫下标，从 0 开始，`a[0]` 就是第一个数。这里 C 会根据初始值的个数确定数组长度。让 i 表示正在看的下标，max 保存已经看过的最大值。",
+      code: [
+        "int a[] = {-3, -8, -2, -6};",
+        "int max = a[0];",
+        "int i;",
+        "for (i = 1; i < 4; i++) {",
+        "    if (a[i] > max) {",
+        "        max = a[i];",
+        "    }",
+        "}"
+      ],
+      frames: [
+        frame(0, "准备读入四个整数。格子下标从 0 数到 3。", state()),
+        frame(1, "四个数按顺序放进数组 a，注意区分下标和格子里的值。", state("?", undefined, [0, 1, 2, 3]), {
+          q: "a[1] 是哪个数？",
+          options: ["-3", "-2", "-8", "-6"],
+          answer: 2,
+          hint: "从最左边开始找下标 0，再向右走一格。",
+          why: "a[1] 对应第二个格子，其中保存的是 -8。"
+        }),
+        frame(2, "先把第一个数 -3 记作当前最大值。", state(-3, undefined, [0])),
+        frame(3, "声明下标 i。第一个数已看过，接下来从第二个看起。", state(-3, "?")),
+        frame(4, "i 从 1 开始。1 < 4，可以读取 a[1]。", state(-3, 1, [1])),
+        frame(5, "-8 比 -3 小，跳过更新，max 仍为 -3。", state(-3, 1, [1])),
+        frame(4, "i 增加到 2。2 < 4，轮到 a[2]。", state(-3, 2, [2])),
+        frame(5, "-2 比 -3 大，判断成立，接下来执行第 6 行。", state(-3, 2, [2]), {
+          q: "执行 max = a[i] 后，max 里会存什么？",
+          options: ["-2", "2", "-3", "-8"],
+          answer: 0,
+          hint: "i 是位置，a[i] 才是这个位置上的数。",
+          why: "i 等于 2，取 a[2] 里的 -2 写入 max，数组本身保持不变。"
+        }),
+        frame(6, "更新 max。前三个数里最大的值是 -2。", state(-2, 2, [2])),
+        frame(4, "i 增加到 3，来到最后一个格子。", state(-2, 3, [3])),
+        frame(5, "-6 没有超过 -2，保留原来的 max。", state(-2, 3, [3])),
+        frame(4, "i 增加到 4，条件不成立。扫描结束，最大值是 -2。", state(-2, 4), {
+          q: "如果第 2 行误写成 int max = 0，最后 max 会是多少？",
+          options: ["-2", "-3", "-6", "0"],
+          answer: 3,
+          hint: "想想数组里有没有一个数能超过新的起点。",
+          why: "数组全是负数，没人能超过 0。程序会错误地留下 0，所以要从真实元素开始。"
+        })
+      ],
+      exam: {
+        topic: "顺序表的单趟扫描",
+        idea: "先确认表非空，用首元素初始化最大值。从下标 1 扫描到 n−1，遇到更大的元素就更新。若要求最大元素的位置，可以记录下标 k，改用 a[k] 比较。",
+        time: "O(n)", space: "O(1)",
+        cost: "n 个元素只需比较 n−1 次。输入数组以外，只用两个整数。"
+      },
+      challenge: {
+        q: "保持数组长度为 4，若改成 i <= 4，首次越界访问的是哪一项？",
+        options: ["a[0]", "a[4]", "a[3]", "没有越界"],
+        answer: 1,
+        hint: "长度为 n 的数组，最后一个有效下标是 n−1。",
+        why: "有效下标是 0 到 3。i 等于 4 时还会进入循环，读取 a[4] 会产生未定义行为。"
+      }
+    };
+  }
+
+  function pointerLevel() {
+    const state = (x = "?", p = "?", y = "?", active) =>
+      vars(["x", "p", "y"], [x, p, y], active, p === "&x" ? [["p", "x"]] : []);
+    return {
+      title: "指针与解引用",
+      concept: "分清地址和数值，试着通过指针改写一个整数。",
+      intro: "把变量看成有门牌号的格子。`&x` 取出 x 的地址。`int *p` 声明一个能存放整数地址的指针。声明之后，在表达式中写 `*p` 就是沿地址找到目标格子，这一步叫解引用。",
+      code: [
+        "int x = 5;",
+        "int *p = &x;",
+        "int y = *p;",
+        "*p = y + 2;",
+        "x++;"
+      ],
+      frames: [
+        frame(0, "留意箭头从哪里出发，指向哪一个格子。", state()),
+        frame(1, "整数 x 的值是 5。下一步我们要记住它的地址。", state(5, "?", "?", [0])),
+        frame(2, "p 保存了 x 的地址。沿着箭头就能找到 x。", state(5, "&x", "?", [1]), {
+          q: "现在读取 *p，会得到什么？",
+          options: ["&x", "5", "0", "&p"],
+          answer: 1,
+          hint: "p 记录地址。加上 * 以后，要沿着箭头走到终点去读。",
+          why: "指针 p 指向 x，所以 *p 读到的是 x 里的整数 5。",
+          wrong: ["&x 是 p 本身的值。", "", "目标格子已经有初始值。", "&p 是指针变量自己的地址。"]
+        }),
+        frame(3, "通过 *p 读出 5，复制到 y。现在 y 有自己的格子。", state(5, "&x", 5, [2]), {
+          q: "接下来执行 *p = y + 2，哪个变量会被改写？",
+          options: ["p", "y", "x 和 y", "x"],
+          answer: 3,
+          hint: "看等号左边。找到 p 的箭头终点，那里才是写入的位置。",
+          why: "*p 和 x 表示同一个格子，所以 5 + 2 的结果会写入 x。"
+        }),
+        frame(4, "通过 *p 把 7 写入 x。p 指向的地址没有变。", state(7, "&x", 5, [0])),
+        frame(5, "x++ 让 x 从 7 增加到 8。再沿箭头读一次。", state(8, "&x", 5, [0]), {
+          q: "此时 *p 和 y 的值依次是多少？",
+          options: ["8 和 5", "7 和 5", "8 和 8", "5 和 5"],
+          answer: 0,
+          hint: "每次读取 *p 都看 x 的当前值。y 只在第 3 行复制过一次。",
+          why: "*p 读到最新的 x，也就是 8。后来没有给 y 赋值，所以它仍为 5。"
+        })
+      ],
+      exam: {
+        topic: "指针指向与间接访问",
+        idea: "先画变量，再从指针连到目标。遇到 p = &x 就移动箭头，遇到 *p = 值 就改写箭头终点。解引用前要保证指针指向有效对象。",
+        time: "O(1)", space: "O(1)",
+        cost: "取一次地址、通过指针读写一次整数，所需操作数和额外空间都是固定的。"
+      },
+      challenge: {
+        q: "接着执行 p = &y 和 *p = 9，x 和 y 依次变成多少？",
+        options: ["9 和 5", "9 和 9", "8 和 9", "8 和 5"],
+        answer: 2,
+        hint: "先把箭头移到新目标，再在终点写入 9。",
+        why: "第一句让 p 改为指向 y，第二句只修改 y。x 仍为 8。"
+      }
+    };
+  }
+
+  function swapLevel() {
+    function state(a = "?", b = "?", active = [], inside = false, t) {
+      if (!inside) return vars(["a", "b"], [a, b], active);
+      return vars(["a", "b", "p", "q"], [a, b, "&a", "&b"], active,
+        [["p", "a"], ["q", "b"]], t === undefined ? [] : ["t = " + t]);
+    }
+    return {
+      title: "函数与地址传参",
+      concept: "把两个变量的地址交给函数，在函数里交换它们的值。",
+      intro: "程序从 `main` 开始。调用 `swap` 时，C 会把传入的两个地址分别复制给参数 p 和 q。函数通过这两个地址就能修改外面的变量。函数名前的 `void` 表示它不用返回一个值。",
+      code: [
+        "void swap(int *p, int *q) {",
+        "    int t = *p;",
+        "    *p = *q;",
+        "    *q = t;",
+        "}",
+        "int main(void) {",
+        "    int a = 3, b = 8;",
+        "    swap(&a, &b);",
+        "    return 0;",
+        "}"
+      ],
+      frames: [
+        frame(0, "上面是交换函数，下面是程序入口。先找 main。", state()),
+        frame(6, "进入 main。只有调用 swap 时，才会运行上面的函数。", state()),
+        frame(7, "准备好 a 和 b。现在想把 3 和 8 交换位置。", state(3, 8, [0, 1]), {
+          q: "第 8 行传给 swap 的两个参数分别是什么？",
+          options: ["3 和 8", "8 和 3", "a 和 b 的地址", "p 和 q 的地址"],
+          answer: 2,
+          hint: "注意 a 和 b 前面都有取地址符 &。",
+          why: "传入的是 &a 和 &b。函数得到地址的副本，能沿地址找到原来的两个变量。"
+        }),
+        frame(8, "调用 swap。main 暂时停在这里，等交换完成。", state(3, 8, [0, 1])),
+        frame(1, "按顺序接收两个地址。p 指向 a，q 指向 b。", state(3, 8, [2, 3], true)),
+        frame(2, "用函数里的临时变量 t 存一份 *p，也就是原来的 3。", state(3, 8, [0], true, 3)),
+        frame(3, "把 *q 复制到 *p。现在 a 和 b 都是 8。", state(8, 8, [0], true, 3), {
+          q: "为了完成交换，下一步要把哪个值写到 *q？",
+          options: ["t", "*p", "*q", "a"],
+          answer: 0,
+          hint: "找找哪里还保留着交换前的 3。",
+          why: "t 在覆盖 a 之前保存了 3。此时读取 *p 只能得到 8。"
+        }),
+        frame(4, "把 t 中的 3 写入 *q，b 就变成了 3。", state(8, 3, [1], true, 3)),
+        frame(5, "离开 swap，局部变量 p、q、t 消失，a、b 仍在。", state(8, 3, [0, 1])),
+        frame(9, "main 返回 0，表示程序正常结束。画面保留最后的值。", state(8, 3), {
+          q: "为什么离开 swap 之后，交换结果还能保留在 main 中？",
+          options: ["t 一直存在", "返回了两个整数", "参数名相同", "通过地址改了原值"],
+          answer: 3,
+          hint: "回想 *p 和 *q 两次写入的箭头终点。",
+          why: "p、q 虽然只在 swap 内存在，但被改写的是 main 里的 a 和 b。"
+        })
+      ],
+      exam: {
+        topic: "函数参数与原地修改",
+        idea: "C 的参数按值传递。需要修改调用者的整数时，定义 int * 类型的参数，调用时传入整数的地址，在函数内用 * 访问原变量。",
+        time: "O(1)", space: "O(1)",
+        cost: "交换两个整数只需固定次数的读写，函数使用两个指针和一个临时整数。"
+      },
+      challenge: {
+        q: "另写一个函数，只接收两个 int 类型的值，在函数内交换这两个副本。调用后原来的 a、b 呢？",
+        options: ["也会交换", "保持原值", "都会清零", "都会变成 8"],
+        answer: 1,
+        hint: "想一想这次函数有没有收到能找到原变量的地址。",
+        why: "只交换了函数中的两个局部副本，调用者的原变量没有被写入。"
+      }
+    };
+  }
+
+  function listLevel() {
+    const state = (n, p, active = [], entered = true) => ({
+      kind: "list",
+      values: [2, 5, 9],
+      links: [1, 2, null],
+      pointers: !entered ? {} : p === undefined ? { head: 0 } : { head: 0, p },
+      active,
+      stats: n === undefined ? [] : ["n = " + n]
+    });
+    const frames = [
+      frame(0, "三个结点已经连好。沿着每个结点的 next 箭头向后走。", state(undefined, undefined, [], false)),
+      frame(1, "进入 count。head 指向第一个存数据的结点。", state(undefined, undefined, [0])),
+      frame(2, "计数器 n 从 0 开始，目前还没数过任何结点。", state(0)),
+      frame(3, "把 head 保存的地址复制给 p，两个指针指向同一处。", state(0, 0, [0]), {
+        q: "第一次执行 p = p->next 后，p 会指向哪里？",
+        options: ["值为 2 的结点", "值为 5 的结点", "值为 9 的结点", "NULL"],
+        answer: 1,
+        hint: "从 p 当前指向的结点出发，只沿 next 走一步。",
+        why: "值为 2 的结点的 next 保存着第二个结点的地址。"
+      })
+    ];
+    for (let i = 0; i < 3; i++) {
+      const next = i === 2 ? null : i + 1;
+      frames.push(
+        frame(4, "p 指向第 " + (i + 1) + " 个结点，非空，进入循环。", state(i, i, [i])),
+        frame(5, "数到第 " + (i + 1) + " 个结点，n 增加到 " + (i + 1) + "。", state(i + 1, i, [i])),
+        frame(6, next === null ? "尾结点的 next 为空，p 现在是 NULL。" : "沿 next 前进一步，p 到了第 " + (i + 2) + " 个结点。",
+          state(i + 1, next, next === null ? [] : [next]), i === 0 ? {
+            q: "现在 p 移动了，head 会怎样？",
+            options: ["跟着 p 移动", "指向尾结点", "变成 NULL", "仍指向首结点"],
+            answer: 3,
+            hint: "检查第 6 行等号左边，哪一个指针被重新赋值了？",
+            why: "p 和 head 是两个指针变量。只改变 p，仍可从 head 找到链表开头。"
+          } : undefined)
+      );
+    }
+    frames.push(
+      frame(4, "p != NULL 不成立，退出循环。此时不能再读 p->next。", state(3, null)),
+      frame(8, "return 把 n 的值 3 交给调用者，计数完成。", state(3, null), {
+        q: "如果传入空链表，也就是 head 为 NULL，函数会返回多少？",
+        options: ["0", "1", "3", "无法结束"],
+        answer: 0,
+        hint: "从 n 的初值开始，想想第一次 while 判断会不会通过。",
+        why: "p 一开始就是 NULL，循环体执行 0 次，直接返回 n 的初值 0。"
+      })
+    );
+    return {
+      title: "单链表遍历",
+      concept: "让指针顺着链表走到末尾，数出数据结点的个数。",
+      intro: "每个 `Node` 结点保存数据和下个结点的地址。head 指向首个数据结点。`p->next` 读出下个地址。`!=` 表示不等于，`NULL` 表示空指针。只要 p 非空，`while` 就继续循环。",
+      code: [
+        "int count(Node *head) {",
+        "    int n = 0;",
+        "    Node *p = head;",
+        "    while (p != NULL) {",
+        "        n++;",
+        "        p = p->next;",
+        "    }",
+        "    return n;",
+        "}"
+      ],
+      frames,
+      exam: {
+        topic: "单链表遍历与空表处理",
+        idea: "先看题目是否带头结点。本题不带头结点，从 head 开始。若有不存数据的头结点，则从 head->next 开始。每轮先判断 p 非空，处理当前结点，再向后移动。",
+        time: "O(n)", space: "O(1)",
+        cost: "每个数据结点只访问一次，额外只使用一个工作指针和一个计数器。"
+      },
+      challenge: {
+        q: "对图中这条有 3 个结点的链表，若把条件改为 p->next != NULL，最终会数到几个？",
+        options: ["3 个", "1 个", "2 个", "0 个"],
+        answer: 2,
+        hint: "当 p 指向尾结点时，先检查它的 next，能进入本轮吗？",
+        why: "尾结点的 next 是 NULL，因此最后一个结点会被漏掉。这个写法还会在空表上解引用空指针。"
+      }
+    };
+  }
+
+  window.BASICS = [branchLevel(), loopLevel(), arrayLevel(), pointerLevel(), swapLevel(), listLevel()];
+})();
+
+</script>
+<script>
+// 408 进阶关卡。每一帧记录执行高亮行之后的状态。
+(function () {
+  'use strict';
+
+  function uniqueLesson() {
+    const a = [2, 2, 3, 3, 5];
+    const n = a.length;
+    const frames = [];
+    let w;
+    function step(line, note, r, active, quiz) {
+      const marks = {};
+      if (r !== undefined) marks.r = r;
+      if (w !== undefined) marks.w = w;
+      const stats = ['n = ' + n];
+      if (r !== undefined) stats.push('r = ' + r);
+      if (w !== undefined) stats.push('w = ' + w);
+      frames.push({ line, note, quiz,
+        view: { kind: 'array', values: a.slice(), active, marks, stats }
+      });
+    }
+
+    step(0, '相同的数挨在一起。让 r 逐个读，让 w 指向下一个写入位置。', undefined, []);
+    w = 0;
+    step(2, '还没保留任何数，第一次写入的位置是下标 0。', undefined, [w]);
+    for (let r = 0; r < n; ++r) {
+      step(3, '读到 a[' + r + ']，值为 ' + a[r] + '。目前保留了 ' + w + ' 个数。', r, [r],
+        r === 0 ? {
+          q: '第一次判断时 w 为 0，程序会读取 a[-1] 吗？',
+          options: ['会，读到 0', '会，读到末尾', '不会，左边已为真', '会，导致越界'],
+          answer: 2,
+          wrong: ['C 不会自动把越界访问变成 0。看看右边需要求值吗？', '负下标在这里不能表示数组末尾。再看逻辑或的左边。', '', '真去读取会越界，但先判断左边是否已经成立。'],
+          hint: '逻辑或 `||` 只需一边成立。想想左边成立时，右边还需要算吗？',
+          why: 'C 的 `||` 从左到右求值。左边为真就跳过右边，这叫短路求值，刚好保护了首元素。'
+        } : undefined);
+      const keep = w === 0 || a[r] !== a[w - 1];
+      const reason = w === 0 ? '第一个数一定保留。' :
+        keep ? a[r] + ' 与上个保留的 ' + a[w - 1] + ' 不同，准备写入。' :
+          a[r] + ' 与上个保留的数重复，跳过写入，w 不动。';
+      step(4, reason, r, w ? [w - 1, r] : [r], r === 2 ? {
+        q: '现在 r 为 2，w 为 1。下一行要把 3 写到哪里？',
+        options: ['a[0]', 'a[1]', 'a[2]', 'a[3]'],
+        answer: 1,
+        wrong: ['下标 0 的 2 已经保留，写入位置随后前进了一格。', '', 'r 记录从哪里读。找找赋值号左边使用的下标。', '3 是要复制的值，写入位置要看 w。'],
+        hint: '赋值号左边是写入位置。刚才跳过的重复元素留下了空位。',
+        why: 'w 指向下一个空位。读 a[2]，覆盖 a[1] 中重复的 2，写完再增加 w。'
+      } : undefined);
+      if (keep) {
+        a[w] = a[r];
+        step(5, r === w ? '读写位置重合，把首元素写回原处。' :
+          '把 ' + a[r] + ' 复制到 a[' + w + ']。原来的 a[' + r + '] 仍在。', r, [w]);
+        ++w;
+        step(6, 'w 加 1。前 ' + w + ' 格已去重，下次写入下标 ' + w + '。', r, [w - 1]);
+      }
+    }
+    const valid = a.slice(0, w).map((_, i) => i);
+    step(3, 'r 增至 5，与 n 相等，循环结束。', undefined, valid);
+    step(9, '返回有效长度 3。末尾两格的旧值无需清空。', undefined, valid, {
+      q: '调用者拿到返回值 3，应该使用哪一段结果？',
+      options: ['2, 3, 5, 3, 5', '2, 2, 3', '3, 5', '2, 3, 5'],
+      answer: 3,
+      wrong: ['数组确实还有 5 格，但尾部有已经失效的旧值。', '去重会覆盖原先重复的元素。看看第二格现在存的是什么。', '数组从下标 0 开始，记得把首元素也算上。', ''],
+      hint: '从下标 0 开始，只数返回值指定的格数。',
+      why: '有效区间是下标 0 到 w−1。数组容量没变，逻辑长度已经变为 3。'
+    });
+
+    return {
+      title: '有序表去重',
+      concept: '用读写两个下标，在原数组里删掉重复元素。',
+      intro: '顺序表用数组依次存放数据。这里的数组已按从小到大排好，相同元素一定相邻。r 负责读，w 记录已保留的个数。每次只需和最后保留的数 `a[w-1]` 比较。',
+      code: [
+        'int unique(int a[], int n) {',
+        '  int w = 0;',
+        '  for (int r=0; r<n; ++r) {',
+        '    if (w==0 || a[r]!=a[w-1]) {',
+        '      a[w] = a[r];',
+        '      ++w;',
+        '    }',
+        '  }',
+        '  return w;',
+        '}'
+      ],
+      frames,
+      exam: {
+        topic: '顺序表的原地去重',
+        idea: '从左到右扫描有序表。始终让前 w 个位置保存已经去重的结果。若 w 为 0 或当前值与最后保留的值不同，就把它写到下标 w 并将 w 加 1。最后用 w 更新表长。空表直接返回 0。',
+        time: 'O(n)', space: 'O(1)',
+        cost: 'r 从左到右扫描一遍，每轮至多写一次。写入时 w 不超过 r，不会覆盖未读元素，只需两个下标。'
+      },
+      challenge: {
+        q: '若直接传入无序数组 [2, 3, 2, 3]，这段代码会返回几？',
+        options: ['1', '2', '3', '4'], answer: 3,
+        hint: '沿着数组走一遍。每次都只和最后一个已保留的值比较。',
+        why: '相邻元素各不相同，4 个数都会保留。要用这种方法彻底去重，必须保证相同值聚在一起。'
+      }
+    };
+  }
+
+  function bracketLesson() {
+    const input = ['(', '[', ']', ']'];
+    const stack = [];
+    const frames = [];
+    function step(line, note, index, quiz) {
+      frames.push({ line, note, quiz, view: {
+        kind: 'stack', input: input.slice(), index, stack: stack.slice(),
+        stats: ['top = ' + stack.length, 'n = ' + input.length]
+      } });
+    }
+    step(0, '从左向右读括号。每个右括号都要找最近一个还没配对的左括号。', 0);
+    step(2, '准备一个空栈。top 既是元素个数，也是下一次写入的下标。', 0);
+    for (let i = 0; i < input.length; ++i) {
+      const c = input[i];
+      step(3, 'i 为 ' + i + '，小于长度 4，可以继续。', i);
+      step(4, '把 s[' + i + '] 中的字符 ' + c + ' 读入 c。', i);
+      if (c === '(' || c === '[') {
+        step(5, '读到左括号，先放进栈里等待配对。', i);
+        stack.push(c);
+        step(6, '先写入 st[' + (stack.length - 1) + ']，再把 top 加 1。', i, i === 0 ? {
+          q: '第一个左括号入栈后，下一次入栈会写到哪里？',
+          options: ['st[0]', 'st[1]', 'st[2]', 'st[4]'], answer: 1,
+          wrong: ['st[0] 里还放着第一个左括号，不能覆盖它。', '', '写入后才执行自增，试着从 0 数一次。', '4 是输入长度。入栈下标由 top 决定。'],
+          hint: '后置 `top++` 先使用旧下标，再增加 top。',
+          why: '第一个左括号已经占了 st[0]。此时 top 等于 1，下一次写入 st[1]。'
+        } : undefined);
+        continue;
+      }
+      step(5, '读到右括号。下一步先检查栈是否为空，再取栈顶。', i, i === 2 ? {
+        q: '遇到第一个右方括号，应该取出哪个字符配对？',
+        options: ['(', ']', '[', ')'], answer: 2,
+        wrong: ['左圆括号最先入栈，后来放上的左方括号还压在它上面。', '这是刚读到的右括号。请从栈里找等待配对的左括号。', '', '右括号不会被这段代码压入栈。看看刚才压入的两个左括号。'],
+        hint: '栈遵循后进先出。前置 `--top` 会先减 1，再用这个下标取值。',
+        why: 'top 从 2 减到 1，取出 st[1] 的左方括号，恰好匹配。左圆括号继续留在栈中。'
+      } : undefined);
+      const want = c === ')' ? '(' : '[';
+      const left = stack.pop();
+      step(8, left === want ? '弹出 ' + left + '，与 ' + c + ' 匹配。这一对处理完了。' :
+        '弹出 ' + left + '，但 ' + c + ' 需要 ' + want + '，类型不匹配。', i);
+      if (left !== want) {
+        step(9, '返回 0，表示匹配失败。只要有一对出错就可以停下。', i, {
+          q: '此时栈已经空了，为什么仍然失败？',
+          options: ['栈的容量太小', '漏读一个字符', '最后一对类型不同', '输入长度是偶数'], answer: 2,
+          wrong: ['最多只有两个左括号同时在栈里，数组能装下。', '下标 0 到 3 都已处理过。回看最后一次出栈。', '', '一对括号就有两个字符，偶数长度完全可以匹配。'],
+          hint: '回忆刚才弹出的字符，右方括号只能与谁配对？',
+          why: '最后弹出的是左圆括号，遇到的却是右方括号。每一对都要类型正确，扫描结束时栈还要为空。'
+        });
+        break;
+      }
+    }
+    return {
+      title: '括号匹配',
+      concept: '用栈检查括号的类型和嵌套顺序。',
+      intro: '想象一摞盘子，最后放上去的最先拿走。栈也遵守后进先出。输入只含圆括号和方括号。代码中 `!top` 表示栈为空，`条件 ? 甲 : 乙` 表示条件成立就选甲，否则选乙。',
+      code: [
+        'int match(char s[], int n) {',
+        '  char st[n+1]; int top = 0;',
+        '  for (int i=0; i<n; ++i) {',
+        '    char c = s[i];',
+        "    if (c=='(' || c=='[')",
+        '      st[top++] = c;',
+        '    else if (!top || st[--top]',
+        "           != (c==')'?'(':'['))",
+        '      return 0;',
+        '  }',
+        '  return top == 0;',
+        '}'
+      ],
+      frames,
+      exam: {
+        topic: '栈的应用与边界判断',
+        idea: '遇左括号入栈。遇右括号先判空，栈空或弹出的左括号类型不符就返回失败。扫描结束时仅当栈空才成功。短路求值让空栈时不会执行出栈操作。',
+        time: 'O(n)', space: 'O(n)',
+        cost: '每个字符最多入栈、出栈各一次。若全是左括号，栈要同时容纳 n 个字符。示例用 C99 变长数组存栈。'
+      },
+      challenge: {
+        q: '输入改为 `([)]`，最早在哪个下标发现错误？',
+        options: ['0', '1', '2', '3'], answer: 2,
+        hint: '下标从 0 开始。试着把前两个左括号压入栈，再读第一个右括号。',
+        why: '下标 2 读到右圆括号，此时栈顶却是左方括号。即使每种括号数量都对，嵌套顺序也可能错。'
+      }
+    };
+  }
+
+  function reverseLesson() {
+    const values = [2, 5, 9];
+    const links = [1, 2, null];
+    let p = 0;
+    let prev;
+    const frames = [];
+    function step(line, note, active, next, quiz) {
+      const pointers = { p };
+      if (prev !== undefined) pointers.prev = prev;
+      if (next !== undefined) pointers.next = next;
+      frames.push({ line, note, quiz, view: {
+        kind: 'list', values: values.slice(), links: links.slice(), pointers, active
+      } });
+    }
+    step(0, '从首个数据结点 2 开始。结点保持原位，只改变连接方向。', [p]);
+    prev = null;
+    step(2, '已逆置的链还是空的，prev 先指向 NULL。', []);
+    while (p !== null) {
+      step(3, 'p 指向结点 ' + values[p] + '，还有结点要处理。', [p]);
+      const next = links[p];
+      step(4, next === null ? '已到原链末尾，保存的 next 为 NULL。' :
+        '先用 next 记住后继结点 ' + values[next] + '，防止改线后找不到它。', [p], next,
+        p === 0 ? {
+          q: '要是没保存 next 就把 2 的后继改成 NULL，会怎样？',
+          options: ['从 2 找不到 5 和 9', '结点 2 被释放', '结点值自动交换', '链表已成功逆置'], answer: 0,
+          wrong: ['', '改变指针的值不会释放结点。这里只是把一条连接断开了。', '改变后继指针不会修改数据域。', '只处理了第一个结点，5 和 9 的连接方向还没改。'],
+          hint: '想象把第一条箭头擦掉。现在从 2 出发还能走到哪里？',
+          why: '改写 p->next 会覆盖原后继地址。先保存后继，才能在改线后沿原链继续。'
+        } : undefined);
+      links[p] = prev;
+      step(5, prev === null ? '让 2 指向 NULL。它会成为新链的尾结点。' :
+        '让 ' + values[p] + ' 指向 ' + values[prev] + '，把当前结点接到新链最前面。', [p], next,
+        p === 1 ? {
+          q: '现在 5 已连向 2。要继续处理原链中的 9，应该用谁的地址？',
+          options: ['p->next', 'prev', 'next', 'p'], answer: 2,
+          wrong: ['这条连接刚刚被反转。此时从 5 出发会回到 2。', 'prev 还在已逆置的部分，指向 2。', '', 'p 仍指向当前结点 5。想想改线前把后继存到了哪里。'],
+          hint: '局部变量 next 保存旧后继。结点里的 p->next 刚刚被改过。',
+          why: '局部变量 next 仍然指向 9，p->next 已指向 2。接下来先让 prev 接管 5，再让 p 走到 9。'
+        } : undefined);
+      prev = p;
+      step(6, 'prev 移到 ' + values[prev] + '，它现在是已逆置部分的首结点。', [prev], next);
+      p = next;
+      step(7, p === null ? 'p 走到 NULL，所有结点都已处理。' :
+        'p 沿保存的地址走到 ' + values[p] + '，准备下一轮。', p === null ? [] : [p]);
+    }
+    step(3, 'p 为空，循环结束。prev 还记着新链的入口。', [prev]);
+    step(9, '返回 prev。从这个入口沿箭头即可读到逆置后的全部结点。', [prev], undefined, {
+      q: '从函数返回的指针出发，依次读到哪些数？',
+      options: ['2 → 5 → 9', '9 → 2 → 5', '只能读到 2', '9 → 5 → 2'], answer: 3,
+      wrong: ['这是原来的读取顺序。图中结点没挪动，箭头方向却已经改变。', '入口找对了，接着看 9 的箭头指向哪一个结点。', '2 是新的尾结点，要从返回的 prev 出发。', ''],
+      hint: '从 prev 开始顺着箭头走，直到遇见 NULL。',
+      why: 'prev 指向 9，9 的后继是 5，5 的后继是 2，2 指向 NULL。内存中的结点位置没有移动。'
+    });
+    return {
+      title: '单链表逆置',
+      concept: '保住原链的后继地址，再逐个反转指针。',
+      intro: '这里的单链表不带头结点。每个结点都有数据和指向后继的 next 域，`p->next` 就是 p 所指结点里的后继地址。prev 记住已逆置的链，p 指向待处理的结点，局部变量 next 临时保存原后继。',
+      code: [
+        'Node *reverse(Node *p) {',
+        '  Node *prev = NULL;',
+        '  while (p != NULL) {',
+        '    Node *next = p->next;',
+        '    p->next = prev;',
+        '    prev = p;',
+        '    p = next;',
+        '  }',
+        '  return prev;',
+        '}'
+      ],
+      frames,
+      exam: {
+        topic: '单链表原地逆置',
+        idea: '用 prev 指向已逆置部分的首结点，初值为空。逐个取出原链结点，先保存后继，再把当前结点接到 prev 之前，最后更新 prev 和 p。返回 prev。若有头结点 L，可写 `L->next = reverse(L->next);`。',
+        time: 'O(n)', space: 'O(1)',
+        cost: '每个结点只改一次后继指针。只用固定数量的指针，无需新建结点或递归调用。'
+      },
+      challenge: {
+        q: '如果传入的是空链表，函数会返回什么？',
+        options: ['NULL', '一个新结点', '未初始化的地址', '进入死循环'], answer: 0,
+        hint: 'p 一开始就是 NULL。检查循环条件，再看 prev 的初值。',
+        why: '循环一次也不执行，直接返回初始化为 NULL 的 prev。空链表逆置后仍为空。'
+      }
+    };
+  }
+
+  function preorderLesson() {
+    const values = ['A', 'B', 'C', null, 'D'];
+    const visited = [];
+    const frames = [];
+    function step(line, note, i, quiz) {
+      const name = values[i];
+      const stats = ['输出 ' + (visited.map(k => values[k]).join('') || '—')];
+      if (i !== undefined) stats.unshift('p = ' + (name || 'NULL'));
+      frames.push({ line, note, quiz, view: {
+        kind: 'tree', values: values.slice(), active: name ? [i] : [],
+        visited: visited.slice(), stats
+      } });
+    }
+    function walk(i) {
+      const name = values[i];
+      if (!name) {
+        const parent = values[Math.floor((i - 1) / 2)];
+        step(2, '这里是空指针，不输出，直接回到 ' + parent + ' 的那层调用。', i);
+        return;
+      }
+      if (i === 0) step(2, '根结点 A 存在，跳过 return，继续向下执行。', i);
+      visited.push(i);
+      step(3, '当前结点 ' + name + ' 非空。访问它，把 ' + name + ' 加到输出末尾。', i, i === 0 ? {
+        q: '访问根结点 A 后，下一次递归会走向谁？',
+        options: ['B', 'C', 'D', '回到 A'], answer: 0,
+        wrong: ['', 'C 在 A 的右边。代码会在左子树处理完后才访问右子树。', 'D 也在左子树，但要先访问它的父结点。', '刚访问完 A，还要处理它的两棵子树。'],
+        hint: '看看 visit 之后先调用的是 left 还是 right。',
+        why: '前序遍历先访问根，然后递归遍历整棵左子树，最后才走右子树。A 的左孩子是 B。'
+      } : undefined);
+      const left = 2 * i + 1;
+      const right = left + 1;
+      step(4, '从 ' + name + ' 进入左子树，传入 ' + (values[left] || 'NULL') + '。', i);
+      walk(left);
+      step(5, name + ' 的左子树处理完了，接着递归处理它的右子树。', i, i === 1 ? {
+        q: 'B 的左孩子为空。下一次输出的是哪个结点？',
+        options: ['A', 'B', 'C', 'D'], answer: 3,
+        wrong: ['根已经输出过了，从递归返回时无需再次输出。', '回到了 B 的调用现场，继续执行下一句，不会重复输出 B。', '要等 B 的整棵子树处理完，才会访问 A 的右孩子。', ''],
+        hint: '回到 B 后，还有 B 自己的右子树没处理。',
+        why: '递归会先处理完 B 的两棵子树。D 是 B 的右孩子，等 D 访问完，才轮到 A 的右孩子 C。'
+      } : undefined);
+      walk(right);
+    }
+    step(0, '从根结点出发。每进一层递归，都把当前子树当作一棵完整的树。');
+    walk(0);
+    step(6, '右子树也处理完了，回到根这一层，函数结束。', undefined, {
+      q: '前序遍历的输出顺序是什么？',
+      options: ['ABCD', 'ABDC', 'BDAC', 'DBCA'], answer: 1,
+      wrong: ['这是按层访问的顺序。递归会先走完 A 的整棵左子树。', '', '这是把根放在左右子树之间的中序遍历。', '这是把根留到最后的后序遍历。'],
+      hint: '先根，再整棵左子树，最后整棵右子树。每棵子树都用同一个规则。',
+      why: '先访问 A，再依次访问左子树的 B 和 D，最后访问右子树的 C。'
+    });
+    return {
+      title: '二叉树前序遍历',
+      concept: '跟着递归走，按根、左、右的顺序访问结点。',
+      intro: '递归就是函数调用自己。每次调用都有自己的指针 p。遇到空树就返回上一层，接着执行调用处后面的语句。`visit` 在这里表示输出一个结点的数据，left 和 right 分别指向左右孩子。',
+      code: [
+        'void pre(Node *p) {',
+        '  if (!p) return;',
+        '  visit(p->data);',
+        '  pre(p->left);',
+        '  pre(p->right);',
+        '}'
+      ],
+      frames,
+      exam: {
+        topic: '二叉树递归遍历',
+        idea: '先写空树的返回条件，再访问根，递归遍历左子树和右子树。在题目要求的位置处理结点数据。将访问语句放到两次递归之间就是中序，放到两次递归之后就是后序。',
+        time: 'O(n)', space: 'O(h)',
+        cost: '设树有 n 个结点，高度 h 按层数计。每个结点只访问一次，调用栈深度随树高增长。若树退化成一条链，辅助空间为 O(n)。'
+      },
+      challenge: {
+        q: '仍用这棵树，把 visit 移到两次递归调用之间，输出会变成什么？',
+        options: ['ABDC', 'DBCA', 'BDAC', 'ABCD'], answer: 2,
+        hint: '对每棵子树都按左、根、右的顺序走。D 是 B 的右孩子。',
+        why: '中序遍历先输出左子树的 B、D，再输出根 A，最后输出右子树的 C。'
+      }
+    };
+  }
+
+  window.ADVANCED = [uniqueLesson(), bracketLesson(), reverseLesson(), preorderLesson()];
+})();
+
+</script>
+<script>
+// 每题按 C11 编写。填空编号与 gaps 下标一一对应。
+window.PAPERS = [
+  {
+    title: '原地删除区间内的元素',
+    level: 8,
+    question: '顺序表 `a` 有 `n` 个整数，顺序任意，`n ≥ 0`。给定 `lo ≤ hi`，删除所有落在闭区间 `[lo, hi]` 内的元素。把剩余元素按原顺序放回表头，返回新长度。只允许扫描一遍，额外空间为常数。',
+    example: 'a = [5, 2, 7, 4, 3, 1]，lo = 2，hi = 4。返回 3，前 3 项为 [5, 7, 1]。',
+    thinking: '用读下标 `r` 逐个检查元素，写下标 `w` 指向下一个空位。遇到区间外的数，就把它写到空位并让 `w` 加一。始终有 `w ≤ r`（写入时），所以不会覆盖尚未读取的数。扫描结束时，`w` 就是保留的元素个数。',
+    code: [
+      'int retain(int a[], int n, int lo, int hi)',
+      '{',
+      '    int w = 0;',
+      '    for (int r = 0; r < n; ++r) {',
+      '        if ({{0}}) {',
+      '            {{1}};',
+      '            ++w;',
+      '        }',
+      '    }',
+      '    return {{2}};',
+      '}'
+    ],
+    gaps: [
+      {
+        options: ['a[r] <= lo || a[r] >= hi', 'a[r] < lo || a[r] > hi', 'a[r] < lo && a[r] > hi', 'lo <= a[r] && a[r] <= hi'],
+        answer: 1,
+        why: '这里要挑出保留的数。小于下界或大于上界，满足任一条件即可。恰好等于端点的数也要删除。'
+      },
+      {
+        options: ['a[r] = a[w]', 'a[w] = r', 'a[w] = a[r]', 'a[r] = w'],
+        answer: 2,
+        why: '赋值号右边取出读位置的值，左边指定写入位置。样例中的 7 会从下标 2 移到下标 1。'
+      },
+      {
+        options: ['w', 'n - w', 'w - 1', 'n'],
+        answer: 0,
+        why: '每保留一个元素，w 加一。即使全部删除，w 仍能正确地返回 0。'
+      }
+    ],
+    time: 'O(n)',
+    space: 'O(1)',
+    cost: '每项读一次，至多写一次，只用两个下标。新长度之后的旧值已经不属于顺序表，无需清零。'
+  },
+  {
+    title: '折半查找第一个达标值',
+    level: 4,
+    question: '数组 `a` 的 `n` 个整数按非递减顺序排列，允许重复，`n ≥ 0`。给定整数 `x`，找出第一个大于或等于 `x` 的元素，返回它从 0 开始的下标。若不存在，返回 `n`。要求用折半查找。',
+    example: 'a = [1, 3, 3, 7]。当 x 为 3、4、8 时，分别返回 1、3、4。',
+    thinking: '维护左闭右开的区间 `[l, r)`。下标小于 `l` 的元素都未达标，从 `r` 起的元素都达标。若中点值太小，排除中点及左侧。否则把右边界移到中点，继续向左找更早的位置。当边界重合时，它们恰好指向第一个达标位置，或数组末尾之后。',
+    code: [
+      'int firstGE(const int a[], int n, int x)',
+      '{',
+      '    int l = 0, r = n;',
+      '    while (l < r) {',
+      '        int mid = l + (r - l) / 2;',
+      '        if ({{0}})',
+      '            l = {{1}};',
+      '        else',
+      '            r = {{2}};',
+      '    }',
+      '    return l;',
+      '}'
+    ],
+    gaps: [
+      {
+        options: ['a[mid] <= x', 'a[mid] > x', 'a[mid] == x', 'a[mid] < x'],
+        answer: 3,
+        why: '这个分支要向右移动左边界。只有中点值严格小于 x 时，才能排除中点。等于 x 时仍应向左找。'
+      },
+      {
+        options: ['mid + 1', 'mid', 'mid - 1', 'r'],
+        answer: 0,
+        why: '中点已经不合格，下一轮从它的右邻开始。若只写 mid，区间只剩一个元素时可能永远不变。'
+      },
+      {
+        options: ['mid - 1', 'mid + 1', 'mid', 'l'],
+        answer: 2,
+        why: '中点达标，可以作为答案的右边界。减一会漏掉候选位置，加一则可能让区间无法缩小。'
+      }
+    ],
+    time: 'O(log n)',
+    space: 'O(1)',
+    cost: '每轮把待查区间至少缩短一半，只用三个下标。空数组的两个边界初始都为 0，直接返回 0。'
+  },
+  {
+    title: '一趟找到倒数第 k 个结点',
+    level: 7,
+    question: '给定不带头结点的无环单链表，`head` 指向首个数据结点，空表为 `NULL`。只从表头出发一趟，返回倒数第 `k` 个结点的指针，倒数第 1 个是尾结点。若 `k ≤ 0` 或超过表长，返回 `NULL`。不得改变链表。',
+    example: '链表 8 → 2 → 6 → 5。k = 2 时返回指向 6 的指针，k = 5 时返回 NULL。',
+    thinking: '让快指针先走 `k` 步，若没走够就已到空指针，说明表长不足。随后两个指针同步前进，始终相距 `k` 步。快指针到达尾结点之后的空位置时，从慢指针到链尾正好还有 `k` 个结点。',
+    code: [
+      '#include <stddef.h>',
+      'typedef struct Node {',
+      '    int data;',
+      '    struct Node *next;',
+      '} Node;',
+      '',
+      'Node *kthLast(Node *head, int k)',
+      '{',
+      '    if (k <= 0) return NULL;',
+      '    Node *fast = head, *slow = head;',
+      '    for (int i = 0; {{0}}; ++i) {',
+      '        if ({{1}}) return NULL;',
+      '        fast = fast->next;',
+      '    }',
+      '    while ({{2}}) {',
+      '        fast = fast->next;',
+      '        slow = slow->next;',
+      '    }',
+      '    return slow;',
+      '}'
+    ],
+    gaps: [
+      {
+        options: ['i <= k', 'i == k', 'i < k', 'i < k - 1'],
+        answer: 2,
+        why: '从 i = 0 开始，到 i = k - 1 为止，恰好走 k 次。k = 1 时快指针应先走一步。'
+      },
+      {
+        options: ['fast == slow', 'fast == NULL', 'fast != NULL', 'k == 1'],
+        answer: 1,
+        why: '每次取 next 前先检查快指针。若刚好走完第 k 步才到 NULL，表长就等于 k，应当返回首结点。'
+      },
+      {
+        options: ['slow == NULL', 'fast == NULL', 'slow != NULL', 'fast != NULL'],
+        answer: 3,
+        why: '快指针决定何时停。样例中快指针先到 6，再同步走两步到 NULL，此时慢指针正好在 6。'
+      }
+    ],
+    time: 'O(n)',
+    space: 'O(1)',
+    cost: '设表长为 n。两个指针都只向后移动，各自至多走 n 步，无需辅助数组。空表和非法 k 都返回 NULL。'
+  },
+  {
+    title: '统计二叉树的单分支结点',
+    level: 11,
+    question: '二叉树采用二叉链表存储，空指针用 `NULL` 表示。请递归统计整棵树中恰好有一个孩子的结点数并返回，结点总数在 `int` 范围内。叶子和同时拥有两个孩子的结点都不计入。',
+    example: 'A 的两个孩子是 B、C。B 只有左孩子 D，C 只有右孩子 E，D 和 E 是叶子。返回 2。',
+    thinking: '空树贡献 0。对每个非空结点，分别判断左、右孩子是否存在。两个判断的结果不同，就说明恰有一个孩子，当前结点贡献 1。再递归统计左右子树，把三部分相加。',
+    code: [
+      '#include <stddef.h>',
+      'typedef struct Tree {',
+      '    int data;',
+      '    struct Tree *left, *right;',
+      '} Tree;',
+      '',
+      'int countOne(const Tree *t)',
+      '{',
+      '    if (t == NULL) return {{0}};',
+      '    int one = (t->left != NULL)',
+      '              {{1}} (t->right != NULL);',
+      '    int L = countOne(t->left);',
+      '    int R = countOne(t->right);',
+      '    return {{2}};',
+      '}'
+    ],
+    gaps: [
+      {
+        options: ['0', '1', '-1', '2'],
+        answer: 0,
+        why: '空树里没有结点，因此计数为 0。先处理空树，也保证了后面可以安全访问孩子指针。'
+      },
+      {
+        options: ['||', '&&', '==', '!='],
+        answer: 3,
+        why: '两个括号各得到 0 或 1。只有结果不同，即一边有孩子、另一边为空时，one 才等于 1。'
+      },
+      {
+        options: ['L + R', 'one + L + R', 'one + L', 'L > R ? L : R'],
+        answer: 1,
+        why: '左右子树互不重叠，且都不含当前根结点。要把两棵子树的计数和根结点的贡献相加。'
+      }
+    ],
+    time: 'O(n)',
+    space: 'O(h)',
+    cost: 'n 个结点各访问一次。递归同时保留的调用层数随树高 h 增长。树退化成一条链时，辅助空间达到 O(n)。'
+  },
+  {
+    title: '判断出栈序列是否合法',
+    level: 9,
+    question: '整数 1 到 `n` 必须依次进同一个初始为空的栈，进栈和出栈可以交替。给定这 n 个整数的一个排列 `out`，判断它能否作为出栈序列，能则返回 1，否则返回 0。提供容量为 n 的独立数组 `s` 作辅助栈，`n ≥ 0`，空序列合法。',
+    example: 'n = 3 时，[2, 1, 3] 合法。[3, 1, 2] 不合法，因为 3 出栈后，2 挡在 1 上方。',
+    thinking: '按顺序把每个数压栈。每次压栈后，只要栈顶等于下一个期望输出，就连续弹出。每个数只出现一次，栈顶一旦匹配就必须先弹出，否则新压入的数会挡住它。所有数入栈后，检查是否已匹配完整序列。',
+    code: [
+      'int valid(const int out[], int n, int s[])',
+      '{',
+      '    int top = 0, j = 0;',
+      '    for (int i = 0; i < n; ++i) {',
+      '        s[{{0}}] = i + 1;',
+      '        while (top > 0 && j < n &&',
+      '               {{1}}) {',
+      '            --top;',
+      '            ++j;',
+      '        }',
+      '    }',
+      '    return {{2}};',
+      '}'
+    ],
+    gaps: [
+      {
+        options: ['++top', 'top', 'top + 1', 'top++'],
+        answer: 3,
+        why: 'top 表示栈内元素个数，也是下一个空位的下标。后缀自增用原下标写入，随后 top 增加 1。'
+      },
+      {
+        options: ['s[top - 1] == out[j]', 's[0] == out[j]', 's[top] == out[j]', 's[top - 1] == out[i]'],
+        answer: 0,
+        why: '栈顶在 top - 1，j 是下一个待匹配的出栈下标。同一次入栈可能触发多次出栈，所以 j 和 i 不一定相同。'
+      },
+      {
+        options: ['j > 0', 'top == n', 'j == n', 'j == 0'],
+        answer: 2,
+        why: 'j 记录已成功匹配的个数。全部 n 项都匹配才算合法。n 为 0 时，这个条件也成立。'
+      }
+    ],
+    time: 'O(n)',
+    space: 'O(n)',
+    cost: '虽然有两层循环，但每个数只入栈一次、至多出栈一次。逆序输出时需要先存入全部 n 个数，辅助栈占 O(n) 空间。'
+  }
+];
+
+</script>
+<script>
+'use strict';
+const first = {
+  title:'变量与赋值',
+  concept:'借一个临时变量，交换两个整数的值。',
+  intro:'把变量想成贴着名字的盒子。`int` 表示盒子里放的是整数。`=` 是赋值号，先读右边，再把数写进左边的盒子，右边的值会保留。`;` 表示一句话结束。`main` 是程序的入口，最后的 `return 0;` 表示正常结束。',
+  code:['int main(void) {','    int a = 3, b = 5;','    int temp;','','    temp = a;','    a = b;','    b = temp;','','    return 0;','}'],
+  frames:[
+    {line:3,note:'`int` 表示整数类型。`a` 和 `b` 已有初值，临时变量 `temp` 还没有赋值。',
+     speech:'嗨！帮我交换 `a` 和 `b` 的值吧！',
+     quiz:{q:'执行下一句 `temp = a;` 后，`temp` 的值是多少？',options:['3','5','0','不确定'],answer:0,
+       hint:'从右往左读赋值语句。先看看 `a` 的箱子里装着什么。',why:'赋值是复制。`temp` 收到了 3，`a` 里仍然是 3。',
+       wrong:['','5 是 `b` 的值，等号右边写的是 `a`。','没有赋初值的局部变量不会自动变成 0。这里会把 `a` 的值写进去。','现在的 `temp` 还没有确定的值。题目问的是赋值之后哦。']}},
+    {line:5,note:'把 `a` 的值复制给 `temp`，这样即使 `a` 被改写，原来的 3 也还在。',
+     speech:'第一步，先把 `a` 的值存起来。',
+     quiz:{q:'接着执行 `a = b;`，两个箱子里的值会变成什么？',options:['a = 3, b = 3','a = 3, b = 5','a = 5, b = 5','a = 5, b = 3'],answer:2,
+       hint:'一条普通赋值语句只改写等号左边的变量。',why:'`b` 的 5 被复制到 `a`，`b` 里的 5 不会消失。'}},
+    {line:6,note:'`a` 被改写为 5，`b` 仍然是 5。还好原来的 3 已经保存在 `temp` 里。',
+     speech:'还差一步！谁保存着原来的 3？',
+     quiz:{q:'最后要让 `b` 得到原来的 3，应该执行哪一句？',options:['b = a;','b = temp;','temp = b;','a = temp;'],answer:1,
+       hint:'需要改写的是 `b`，把它放在左边。再找找哪个变量还存着 3。',why:'`b = temp;` 把保存的 3 复制给 `b`，两个数就交换成功了！'}},
+    {line:7,note:'交换完成，`a` 变成 5，`b` 变成 3。`temp` 仍是 3，它的任务完成了。',speech:'交换成功！你学会使用临时变量啦！'}
+  ],
+  exam:{topic:'交换两个元素',idea:'先用临时变量保存第一个元素，再用第二个元素覆盖第一个，最后把临时变量写回第二个元素。这个操作在排序和数组逆置中很常见。',time:'O(1)',space:'O(1)',cost:'单次交换只需 3 次赋值和 1 个额外的整数变量，工作量不会随数组长度变化。'},
+  challenge:{q:'已知 `a = 3, b = 5`。如果不借用临时变量，直接执行 `a = b; b = a;`，结果是什么？',options:['a = 3, b = 5','a = 5, b = 3','a = 5, b = 5','a = 3, b = 3'],answer:2,hint:'第一句执行后再去读 `a`，它已经变了。',why:'第一句覆盖了原来的 3，第二句读到的 `a` 已经是 5。因此两个变量都是 5。'}
+};
+[[3,5,'?'],[3,5,3],[5,5,3],[5,3,3]].forEach((v,i)=>{
+  first.frames[i].view={kind:'vars',cells:v.map((n,j)=>[['a','b','temp'][j],String(n)]),active:[[2],[2],[0],[1]][i]};
+});
+const LEVELS=[first,...window.BASICS,...window.ADVANCED];
+const zones=['新手草原','指针森林','算法山谷'];
+const zoneAt=i=>i<4?0:i<7?1:2;
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  // 沿用关卡里的代码，补上输入数据、程序入口及结果输出。
+  const lines = number => LEVELS[number - 1].code;
+  const example = (body, output) => ({
+    source: ['#include <stdio.h>', '', ...body].join('\n') + '\n',
+    output
+  });
+
+  function withMain(number, print, output) {
+    const body = lines(number).map(line => '    ' + line);
+    return example(['int main(void) {', ...body, '    ' + print, '    return 0;', '}'], output);
+  }
+
+  function swapExample(number, output) {
+    const body = lines(number).slice();
+    body.splice(body.indexOf('    return 0;'), 0, '    printf("a = %d, b = %d\\n", a, b);');
+    return example(body, output);
+  }
+
+  const listType = [
+    'typedef struct Node {',
+    '    int data;',
+    '    struct Node *next;',
+    '} Node;',
+    ''
+  ];
+  const listMain = [
+    '',
+    'int main(void) {',
+    '    Node c = {9, NULL};',
+    '    Node b = {5, &c};',
+    '    Node a = {2, &b};',
+    '    Node *head = &a;'
+  ];
+
+  window.EXAMPLES = [
+    swapExample(1, 'a = 5, b = 3'),
+    withMain(2, 'printf("max = %d\\n", max);', 'max = 7'),
+    withMain(3, 'printf("sum = %d, i = %d\\n", sum, i);', 'sum = 6, i = 4'),
+    withMain(4, 'printf("max = %d\\n", max);', 'max = -2'),
+    withMain(5, 'printf("x = %d, *p = %d, y = %d\\n", x, *p, y);', 'x = 8, *p = 8, y = 5'),
+    swapExample(6, 'a = 8, b = 3'),
+    example([
+      ...listType, ...lines(7), ...listMain,
+      '    printf("n = %d\\n", count(head));',
+      '    return 0;',
+      '}'
+    ], 'n = 3'),
+    example([
+      ...lines(8),
+      '',
+      'int main(void) {',
+      '  int a[] = {2, 2, 3, 3, 5};',
+      '  int n = (int)(sizeof a / sizeof a[0]);',
+      '  int len = unique(a, n);',
+      '  printf("len = %d\\n", len);',
+      '  for (int i = 0; i < len; ++i) {',
+      '    if (i > 0) printf(" ");',
+      '    printf("%d", a[i]);',
+      '  }',
+      '  printf("\\n");',
+      '  return 0;',
+      '}'
+    ], 'len = 3\n2 3 5'),
+    // 将栈移至 main，避免依赖 MSVC 不支持的变长数组。
+    example([
+      'int match(char s[], int n, char st[]) {',
+      '  int top = 0;',
+      ...lines(9).slice(2),
+      '',
+      'int main(void) {',
+      '  char s[] = "([]]";',
+      '  char st[sizeof s];',
+      '  int n = (int)sizeof s - 1;',
+      '  printf("match = %d\\n", match(s, n, st));',
+      '  return 0;',
+      '}'
+    ], 'match = 0'),
+    example([
+      ...listType, ...lines(10), ...listMain,
+      '    head = reverse(head);',
+      '    for (Node *p = head; p != NULL; p = p->next) {',
+      '        printf("%d -> ", p->data);',
+      '    }',
+      '    printf("NULL\\n");',
+      '    return 0;',
+      '}'
+    ], '9 -> 5 -> 2 -> NULL'),
+    example([
+      'typedef struct Node {',
+      '  char data;',
+      '  struct Node *left, *right;',
+      '} Node;',
+      '',
+      'void visit(char data) {',
+      '  printf("%c", data);',
+      '}',
+      '',
+      ...lines(11),
+      '',
+      'int main(void) {',
+      "  Node d = {'D', NULL, NULL};",
+      "  Node b = {'B', NULL, &d};",
+      "  Node c = {'C', NULL, NULL};",
+      "  Node a = {'A', &b, &c};",
+      '  pre(&a);',
+      '  printf("\\n");',
+      '  return 0;',
+      '}'
+    ], 'ABDC')
+  ];
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+  function hello(word){
+    return {label:word,code:['#include <stdio.h>','','int main(void) {','    printf("'+word+'\\n");','    return 0;','}'],
+      frames:[
+        {line:1,note:'运行之前，先让编译器读入 `stdio.h` 里的声明，这样它就认识输出工具 `printf` 了。'},
+        {line:3,note:'程序从 `main` 进入。顺着左花括号往下看，里面就是要做的事。'},
+        {line:4,note:'执行 `printf`，屏幕显示 `'+word+'`。末尾的 `\\n` 让光标换到下一行。',output:word+'\n'},
+        {line:5,note:'`return 0;` 把成功状态交还给系统。屏幕上不会多出一个 0。',output:word+'\n'}
+      ]};
+  }
+  function symbols(skip){
+    return {label:skip?'注释第二句':'执行两句',
+      code:['#include <stdio.h>','int main(void) {','    printf("A");','    '+(skip?'// ':'')+'printf("B");','    return 0;','}'],
+      frames:[
+        {line:2,note:'从 `main` 开始，进入这对花括号包起来的代码。'},
+        {line:3,note:'第一条输出语句写出 A，分号告诉编译器这条语句到此结束。',output:'A'},
+        ...(skip?[]:[{line:4,note:'这一句接着写 B。第一句没有换行，所以两次输出紧挨着。',output:'AB'}]),
+        {line:5,note:skip?'第 4 行开头有 `//`，这一整行都是注释。程序直接结束，只留下 A。':'两条输出语句都执行了。换成「注释第二句」再看一次。',output:skip?'A':'AB'}
+      ]};
+  }
+  function types(letter){
+    const ch=letter?'B':'A',num=letter?8:3;
+    return {label:letter?'第 8 个 · B':'第 3 个 · A',
+      code:['int n = '+num+';','double price = '+num+'.5;', "char grade = '"+ch+"';"],
+      frames:[
+        {line:1,note:'`int` 用来存整数，`n` 是自己取的名字。它现在装着 '+num+'。',cells:[['n',num]],active:[0]},
+        {line:2,note:'`double` 用来存浮点数。小数点也是代码的一部分，这里写的是 '+num+'.5。',cells:[['n',num],['price',num+.5]],active:[1]},
+        {line:3,note:'单引号里的 `'+ch+'` 是一个字符。`grade` 保存的是这个字符对应的编码值。',cells:[['n',num],['price',num+.5],['grade',"'"+ch+"'"]],active:[2]}
+      ]};
+  }
+  function assign(n){
+    return {label:'a 从 '+n+' 开始',code:['int a = '+n+';','int b = a;','a = a + 1;'],
+      frames:[
+        {line:1,note:'准备一个叫 `a` 的整数格子，给它初始值 '+n+'。',cells:[['a',n]],active:[0]},
+        {line:2,note:'新建 `b`，把 `a` 里的 '+n+' 复制进去。现在两个格子各有一份。',cells:[['a',n],['b',n]],active:[1]},
+        {line:3,note:'先算 '+n+' 加 1，再把 '+(n+1)+' 写回 `a`。`b` 里原来的值不会跟着变。',cells:[['a',n+1],['b',n]],active:[0]}
+      ]};
+  }
+  function arithmetic(n){
+    const q=Math.floor(n/2),r=n%2;
+    return {label:n+' 颗糖',code:['int n = '+n+';','int each = n / 2;','int left = n % 2;','double half = n / 2.0;'],
+      frames:[
+        {line:1,note:'有 '+n+' 颗糖，准备分给 2 个人。',cells:[['n',n]],active:[0]},
+        {line:2,note:'两个整数相除，只取整数部分。每人能分到 '+q+' 颗完整的糖。',cells:[['n',n],['each',q]],active:[1]},
+        {line:3,note:'`%` 取余数。分完以后还剩 '+r+' 颗。',cells:[['n',n],['each',q],['left',r]],active:[2]},
+        {line:4,note:'把除数写成 `2.0` 就会做浮点除法。允许切开糖时每人得到 '+(n/2).toFixed(1)+' 颗。',cells:[['n',n],['each',q],['left',r],['half',(n/2).toFixed(1)]],active:[3]}
+      ]};
+  }
+  function io(n){
+    return {label:'输入 '+n,code:['#include <stdio.h>','int main(void) {','    int n;','    scanf("%d", &n);','    printf("%d\\n", n + 1);','    return 0;','}'],
+      frames:[
+        {line:3,note:'程序进入 `main` 后，先给整数 `n` 留出位置。问号表示还没有确定的值。',cells:[['n','?']],active:[0]},
+        {line:4,note:'模拟键盘输入 '+n+'。`scanf` 按 `%d` 读整数，沿着 `&n` 给的地址写进 `n`。',cells:[['n',n]],active:[0]},
+        {line:5,note:'`printf` 用 '+(n+1)+' 替换 `%d`。只算了 `n + 1`，所以 `n` 本身还是 '+n+'。',cells:[['n',n]],output:String(n+1)+'\n'},
+        {line:6,note:'程序正常结束。换一个输入，再看看输出和变量有什么不同。',cells:[['n',n]],output:String(n+1)+'\n'}
+      ]};
+  }
+  window.START_LESSONS=[
+    {title:'第一段 C 程序',level:1,
+      goal:'程序是写给电脑的一组指令。第一课只做一件事，让屏幕显示一句问候。点「自动播放」，跟着高亮逐行读。',
+      points:[
+        ['#include','写好的 C 代码通常保存在 `.c` 文件里。编译器会把代码翻译成计算机能执行的指令。第一行让编译器认识 `printf` 等标准输入输出函数。'],
+        ['int main(void)','`main` 是程序入口。`int` 表示最后交回一个整数，`void` 表示这里不用传入参数。先从大括号里的第一句开始读。'],
+        ['printf','函数是一段有名字、可以反复使用的代码。调用 `printf` 就能输出文字。双引号圈出文字范围，`\\n` 表示换行，引号本身不会显示。'],
+        ['return 0;','结束 `main`，向操作系统报告程序正常完成。要在屏幕上显示数字 0，可以写 `printf("0");`。']
+      ],
+      tip:'想在自己的电脑上运行时，把完整代码保存成 .c 文件，再用 C 编译器编译并运行。课堂里已做好演示，先学会读懂每句的作用就行。',
+      demo:[hello('Hello!'),hello('Hi, 408!')],
+      quiz:{q:'在 `main` 里先执行 `printf("Hi");`，再执行 `return 0;`。屏幕会显示什么？',options:['Hi0','Hi','0','"Hi"'],answer:1,hint:'找出专门负责屏幕输出的那条语句。',why:'只有 `printf` 写出 Hi。双引号标出文字范围，0 作为程序的结束状态交给系统。'}},
+    {title:'标点与注释',level:1,
+      goal:'一行代码里有好几种括号。先找到语句的边界，再看看加上两个斜杠会发生什么。',
+      points:[
+        ['{ }','花括号把一组语句包起来，形成一个代码块。缩进能帮你看出哪些语句属于同一组。'],
+        ['( ) 和 " "','调用函数时，圆括号里放要交给它的内容。`printf("A");` 中的双引号把字母 A 标成一段文字。'],
+        [';','分号标出许多语句的结尾，换行通常不能代替它。`#include` 这类预处理指令末尾不用加分号。'],
+        ['// 和 /* */','`//` 后到行末是单行注释。`/*` 和 `*/` 之间是块注释，可以跨行。注释可以写给自己看，也能暂时停用代码。']
+      ],
+      tip:'代码中的引号、括号和分号要用英文半角符号。`printf` 是小写，写成 `Printf` 就变成了另一个名字。',
+      demo:[symbols(false),symbols(true)],
+      quiz:{q:'这一整行是 `// printf("OK");`。它会输出什么？',options:['OK','//','报错','没有输出'],answer:3,hint:'先看这行最左边的两个字符。',why:'开头的 `//` 把后面的内容变成了注释，输出语句不会执行。'}},
+    {title:'三种基本类型',level:1,
+      goal:'人数、价格和一个字母，适合用不同的类型保存。观察类型、名字和值在代码中各写在哪里。',
+      points:[
+        ['int','整数类型能存 0、正整数和负整数，适合当下标或计数器。`int n = 3;` 中的 `n` 是变量名。'],
+        ['double / float','这两种浮点类型可以近似表示小数，通常 `double` 更精确。把 `3.9` 赋给 `int` 时，小数部分会被截去，得到 3。'],
+        ['char',"在这个例子里，`char` 存一个英文字母。`'A'` 是字符常量，`\"A\"` 是字符串，后面还包含一个结束标记。"],
+        ['取名字','建议用英文字母开头，后面可以加数字和下划线。`sum2` 可以，`2sum` 不行。`a` 和 `A` 是两个名字，`int` 等关键字不能当变量名。']
+      ],
+      tip:'从这一课开始，有些示例只展示核心语句。可以把这些语句放进第一课的 `main` 大括号内，在 `return 0;` 之前执行。',
+      demo:[types(false),types(true)],
+      quiz:{q:'想让变量保留数值 3.5，选哪一行？',options:['double x = 3.5;','int x = 3.5;', "char x = '3';",'int x = 35;'],answer:0,hint:'哪种类型可以保存小数部分？',why:'`double` 可以表示 3.5。把 3.5 存进整数变量只会得到 3。'}},
+    {title:'变量与赋值',level:1,
+      goal:'把变量想成有名字的格子。看看把 a 的值复制给 b 以后，再给 a 加 1，b 会不会跟着变。',
+      points:[
+        ['int a = 3;','定义变量时，先写类型，再写名字。把第一个值放进去叫初始化。局部变量只写 `int a;` 时，不要直接读取它。'],
+        ['b = a;','把单个等号读作“把右边的值写进左边”。右边可以是一个算式，左边要能存结果，例如一个已定义的变量。'],
+        ['a = a + 1;','先读出 a 的旧值，再加 1，最后覆盖原来的 a。可以把这句话拆成读、算、写三个动作。'],
+        ['a += 2;','这里是 `a = a + 2;` 的简写。单独写一句 `a++;` 或 `++a;` 都会让 a 加 1。放在表达式里，前者取旧值，后者取加 1 后的值。']
+      ],
+      tip:'交换两个值时，先用一个临时变量保存可能被覆盖的旧值。第 1 关会用三个木箱演示这个过程。',
+      demo:[assign(3),assign(7)],
+      quiz:{q:'执行 `int x = 4; int y = x; x = 9;` 之后，y 是多少？',options:['9','13','4','0'],answer:2,hint:'找最后一次给 y 写入数值的地方。',why:'初始化 y 时读到的 x 是 4。最后一句只改了 x。'}},
+    {title:'算术与整除',level:1,
+      goal:'把几颗糖平均分给两个人。能分几颗、还剩几颗、允许掰开又能分多少？这三个问题对应三种写法。',
+      points:[
+        ['+  -  *  /','加、减、乘、除。先算乘除，再算加减。`2 + 3 * 4` 得 14，`(2 + 3) * 4` 得 20。'],
+        ['/','两个整数相除，结果向 0 截断。`7 / 2` 得 3，`-7 / 2` 得 -3。若写成 `7 / 2.0` 则得到 3.5。'],
+        ['%','余数运算用于整数。`7 % 2` 是 1，`8 % 2` 是 0。可以用它判断一个整数能否被另一个整数整除。除数不能是 0。']
+      ],
+      tip:'`double x = 7 / 2;` 先算出了整数 3，存进 x 后是 3.0。需要小数结果时，要在运算前就把其中一个数写成浮点数。',
+      demo:[arithmetic(7),arithmetic(8)],
+      quiz:{q:'`11 / 4` 和 `11 % 4` 依次是多少？',options:['2.75 和 0','2 和 3','3 和 2','2 和 1'],answer:1,hint:'从 11 里能拿走几组 4，还剩几个？',why:'11 可以拆成 2 组 4 加 3。整数商为 2，余数为 3。'}},
+    {title:'键盘输入与输出',level:1,
+      goal:'选一个模拟的键盘输入，让程序读入整数、加 1 再显示。看清输入、计算和输出分别发生在哪一句。',
+      points:[
+        ['scanf("%d", &n);','`scanf` 从输入中读取数据。`%d` 表示按十进制整数读取，`&n` 是变量 n 的地址，告诉它把结果写到哪里。这里假设输入有效。'],
+        ['printf("%d", n);','输出时，`%d` 在文字里给整数留了一个位置，后面的 n 提供要显示的值。逗号隔开传给函数的不同内容。'],
+        ['%d  %c  %f','输出一个 `int` 用 `%d`，一个字符用 `%c`，输出 `double` 可用 `%f`。用 `scanf` 读一个 `double` 时要用 `%lf`。']
+      ],
+      tip:'实际写程序时，要检查输入有没有成功。读取一个整数时，`scanf` 返回 1 表示成功写入一个数。下一课会学怎么判断结果。',
+      demo:[io(4),io(9)],
+      quiz:{q:'已有 `int n;`，想把键盘输入的整数存进 n，该怎么写？',options:['printf("%d", n);','scanf("%d", n);','printf("n");','scanf("%d", &n);'],answer:3,hint:'输入要用 scanf，还要告诉它把结果写到哪里。',why:'`&n` 给出 n 的地址，`%d` 指定整数格式，`scanf` 把读到的整数写进 n。'}}
+  ];
+})();
+
+</script>
+<script>
+(() => {
+  "use strict";
+
+  // 每一帧都保存当时的值，后续循环不会改动之前的画面。
+  function step(line, note, state, active, output) {
+    const cells = Object.entries(state).map(([name, value]) => [name, String(value)]);
+    const frame = { line, note, cells, active };
+    if (output !== undefined) frame.output = String(output);
+    return frame;
+  }
+
+  function logic(x) {
+    const inside = Number(x >= 1 && x <= 5);
+    const edge = Number(x === 1 || x === 5);
+    const out = 1 - inside;
+    const diff = Number(x !== 5);
+    return {
+      label: "x = " + x,
+      code: [
+        "int x = " + x + ";",
+        "int in = (x >= 1 && x <= 5);",
+        "int edge = (x == 1 || x == 5);",
+        "int out = !in;",
+        "int diff = (x != 5);"
+      ],
+      frames: [
+        step(1, "把 " + x + " 放进 x。下面每个判断都会得到 1 或 0。", { x }, [0]),
+        step(2, inside ? "5 ≥ 1 和 5 ≤ 5 都成立，5 在范围内，in 得到 1。" : "8 ≥ 1 成立，但 8 ≤ 5 不成立，in 得到 0。",
+          { x, in: inside }, [1]),
+        step(3, edge ? "5 不等于 1，但等于 5。满足其中一个条件，edge 得到 1。" : "8 既不等于 1，也不等于 5，edge 得到 0。",
+          { x, in: inside, edge }, [2]),
+        step(4, "把 in 的判断结果反过来，!" + inside + " 得到 " + out + "。in 自己没有改变。",
+          { x, in: inside, edge, out }, [3]),
+        step(5, diff ? "8 确实不等于 5，diff 得到 1。" : "5 和 5 相等，所以“不等于”这个判断得到 0。",
+          { x, in: inside, edge, out, diff }, [4])
+      ]
+    };
+  }
+
+  function branch(score) {
+    const pass = Number(score >= 60);
+    return {
+      label: score + " 分",
+      code: [
+        "int score = " + score + ";",
+        "int pass;",
+        "if (score >= 60) {",
+        "    pass = 1;",
+        "} else {",
+        "    pass = 0;",
+        "}",
+        'printf("%d", pass);'
+      ],
+      frames: [
+        step(1, "用 score 保存成绩，这次是 " + score + " 分。", { score }, [0]),
+        step(2, "准备一个整数 pass 记录是否及格。问号表示还没有赋值。", { score, pass: "?" }, [1]),
+        step(3, pass ? "60 等于及格线，满足“大于或等于”，选中 if 里的语句。" : "59 小于 60，条件不成立，跳过第 4 行，走 else 分支。",
+          { score, pass: "?" }, [0]),
+        step(pass ? 4 : 6, pass ? "给 pass 写入 1，表示及格。接下来会跳过整个 else 分支。" : "给 pass 写入 0，表示没有及格。",
+          { score, pass }, [1]),
+        step(8, "两条路都通向这里。打印本次选中的结果 " + pass + "。", { score, pass }, [1], pass)
+      ]
+    };
+  }
+
+  function loop(useFor) {
+    const code = useFor ? [
+      "int i, sum = 0;",
+      "for (i = 1; i <= 3; i++) {",
+      "    sum = sum + i;",
+      "}",
+      'printf("%d", sum);'
+    ] : [
+      "int i = 1, sum = 0;",
+      "while (i <= 3) {",
+      "    sum = sum + i;",
+      "    i++;",
+      "}",
+      'printf("%d", sum);'
+    ];
+    let sum = 0;
+    const frames = [
+      step(1, useFor ? "sum 从 0 开始。i 已声明，起点会在 for 里设置。" : "先设置起点 i = 1，累计值 sum 从 0 开始。",
+        { i: useFor ? "?" : 1, sum }, useFor ? [1] : [0, 1])
+    ];
+    for (let i = 1; i <= 4; i++) {
+      const prefix = !useFor ? "" : i === 1 ? "先令 i = 1。" : "先执行 i++。";
+      frames.push(step(2, prefix + (i <= 3 ? i + " ≤ 3 成立，进入第 " + i + " 轮。" : "4 ≤ 3 不成立，退出循环。"),
+        { i, sum }, [0]));
+      if (i > 3) break;
+      const old = sum;
+      sum += i;
+      frames.push(step(3, "用旧的 sum 加上 i，把 " + old + " + " + i + " 的结果 " + sum + " 写回 sum。", { i, sum }, [1]));
+      if (!useFor) frames.push(step(4, "i 增加到 " + (i + 1) + "。回到 while 重新检查条件。", { i: i + 1, sum }, [0]));
+    }
+    frames.push(step(code.length, "打印 1 + 2 + 3 的和。i 为 4 时只做判断，没有再加。", { i: 4, sum }, [1], sum));
+    return { label: useFor ? "for 写法" : "while 写法", code, frames };
+  }
+
+  function traverse(limit) {
+    const values = [4, 1, 6];
+    const cells = { "a[0]": 4, "a[1]": 1, "a[2]": 6 };
+    let sum = 0;
+    const frames = [
+      step(1, "三个数排成一行，最左边的 4 对应下标 0。", cells, [0, 1, 2]),
+      step(2, "准备下标 i 和累计值 sum。这里先给 sum 赋值 0。", { ...cells, i: "?", sum }, [4])
+    ];
+    for (let i = 0; i <= limit; i++) {
+      const test = i + " < " + limit;
+      frames.push(step(3, (i === 0 ? "先令 i = 0。" : "i 增加 1。") +
+        (i < limit ? test + " 成立，准备读取 a[" + i + "]。" : test + " 不成立，退出循环。"),
+        { ...cells, i, sum }, [3]));
+      if (i === limit) break;
+      const old = sum;
+      sum += values[i];
+      frames.push(step(4, "读取 a[" + i + "]，把 " + values[i] + " 加到 " + old + " 上，得到 " + sum + "。", { ...cells, i, sum }, [i, 4]));
+    }
+    frames.push(step(6, limit === 3 ? "三个格子都访问过了，打印总和 11。" : "只访问了下标 0 和 1。漏掉最后的 6，打印结果只有 5。",
+      { ...cells, i: limit, sum }, [4], sum));
+    return {
+      label: "i < " + limit,
+      code: [
+        "int a[] = {4, 1, 6};",
+        "int i, sum = 0;",
+        "for (i = 0; i < " + limit + "; i++) {",
+        "    sum = sum + a[i];",
+        "}",
+        'printf("%d", sum);'
+      ],
+      frames
+    };
+  }
+
+  function stringLength(earlyEnd) {
+    const literal = earlyEnd ? '"A\\0C"' : '"ABC"';
+    const chars = ["A", earlyEnd ? "\\0" : "B", "C", "\\0"];
+    const cells = Object.fromEntries(chars.map((c, i) => ["s[" + i + "]", "'" + c + "'"]));
+    const frames = [
+      step(1, earlyEnd ? "手动写了一个结束符，末尾还会自动补一个。C 仍存放在下标 2。" : "依次存入 A、B、C，末尾自动补上结束符，一共占四格。", cells, [0, 1, 2, 3]),
+      step(2, "n 记录已数过的字符个数，也正好是下一个要检查的下标。", { ...cells, n: 0 }, [4])
+    ];
+    let n = 0;
+    while (chars[n] !== "\\0") {
+      frames.push(step(3, "s[" + n + "] 是字符 " + chars[n] + "，还没遇到结束符，进入循环。", { ...cells, n }, [n]));
+      n++;
+      frames.push(step(4, "又数到一个字符。n 变成 " + n + "，下一轮检查 s[" + n + "]。", { ...cells, n }, [4]));
+    }
+    frames.push(
+      step(3, "s[" + n + "] 是结束符，循环在这里停下。结束符本身不计入长度。", { ...cells, n }, [n]),
+      step(6, earlyEnd ? "第一个结束符之前只有 A，长度是 1。后面的 C 没被读取。" : "结束符前面有 A、B、C，打印长度 3。", { ...cells, n }, [4], n)
+    );
+    return {
+      label: literal,
+      code: [
+        "char s[] = " + literal + ";",
+        "int n = 0;",
+        "while (s[n] != '\\0') {",
+        "    n++;",
+        "}",
+        'printf("%d", n);'
+      ],
+      frames
+    };
+  }
+
+  function call(save) {
+    const a = save ? 4 : 3;
+    return {
+      label: save ? "接住返回值" : "忽略返回值",
+      code: [
+        "int a = 3;",
+        "int inc(int x) {",
+        "    x++;",
+        "    return x;",
+        "}",
+        "int main(void) {",
+        save ? "    a = inc(a);" : "    inc(a);",
+        '    printf("%d", a);',
+        "}"
+      ],
+      frames: [
+        step(1, "a 定义在函数外，程序进入 main 前就已经有了初值 3。", { a: 3 }, [0]),
+        step(6, "程序从 main 开始。上面的 inc 要等到被调用时才运行。", { a: 3 }, []),
+        step(7, "调用 inc，把 a 的值 3 交给它。main 在这里等结果。", { a: 3 }, [0]),
+        step(2, "参数 x 得到 3 的副本。现在 a 和 x 各有一个格子。", { a: 3, x: 3 }, [1]),
+        step(3, "x++ 只把 x 改成 4。此时 a 仍然是 3。", { a: 3, x: 4 }, [1]),
+        step(4, "return 把 4 交回调用处。离开 inc 后，参数 x 就消失了。", { a: 3, "返回值": 4 }, [1]),
+        step(7, save ? "等号把返回值 4 写入 a。直到这一步，a 才改变。" : "没有用变量接住 4，返回值被丢弃，a 保持原值 3。", { a }, save ? [0] : []),
+        step(8, "打印 a 的当前值 " + a + "。试试切换第 7 行的写法。", { a }, [0], a)
+      ]
+    };
+  }
+
+  window.FLOW_LESSONS = [
+    {
+      title: "比较与逻辑运算",
+      goal: "检查 x 是否在 1 到 5 之间。x 为 5 时，`x >= 1 && x <= 5` 得到 1。",
+      points: [
+        ["比较大小", "`>` 和 `<` 分别表示大于和小于。加上等号就包含边界，例如 5 满足 `5 >= 5`。比较成立得到 1，否则得到 0。"],
+        ["相等与不等", "`x == 5` 问 x 是否等于 5，`x != 5` 问它是否不等于 5。两种写法都只做检查，保留 x 原来的值。"],
+        ["并且与或者", "`&&` 要求左右条件都成立，`||` 只需要一个成立。例如 `x == 1 || x == 5` 可以检查 x 是否在两个端点之一。"],
+        ["取反 !", "在条件中，0 代表假，非零代表真。前面加 `!` 就把真假反过来，所以 `!0` 得到 1，`!8` 得到 0。"]
+      ],
+      tip: "别写成 `1 <= x <= 5`。C 会先把左边的比较算成 0 或 1，再拿它和 5 比，结果总为真。",
+      level: 2,
+      demo: [logic(5), logic(8)],
+      quiz: {
+        q: "已知 `x = 2`，表达式 `x != 0 && !(x > 1)` 的值是多少？",
+        options: ["1", "0", "2", "-1"], answer: 1,
+        hint: "分别算出左右两边，注意右边括号外还有一个取反符号。",
+        why: "左边成立。右边 2 > 1 成立，取反后为假。两个条件没有同时成立，所以结果为 0。"
+      }
+    },
+    {
+      title: "if 条件分支",
+      goal: "用 if 选择要执行的语句。及格线是 60 分时，59 分和 60 分会走进不同的分支。",
+      points: [
+        ["if 条件", "把 `if` 读作“如果”。程序先检查圆括号里的条件，结果为真就执行紧跟着的花括号里的语句。"],
+        ["else 分支", "`else` 表示“否则”。条件为假时执行这里的语句。若只想在条件成立时做一件事，可以省略整个 else 分支。"],
+        ["两条路汇合", "一次判断只走一条分支。分支执行完，就从整个结构后面的语句继续。例如无论及格与否，都要打印结果。"]
+      ],
+      tip: "比较相等要写 `if (x == 0)`。若写成 `if (x = 0)`，会先把 x 改成 0，再按假处理。",
+      level: 2,
+      demo: [branch(59), branch(60)],
+      quiz: {
+        q: "当 x 为 0 时，执行 `if (x > 0) { y = 1; } else { y = 2; }` 后，y 是多少？",
+        options: ["0", "1", "2", "没有赋值"], answer: 2,
+        hint: "判断用的是大于。把 x 换成 0，再决定走哪条路。",
+        why: "0 大于 0 不成立，执行 else 分支的 y = 2。"
+      }
+    },
+    {
+      title: "两种循环写法",
+      goal: "从 1 加到 3，先判断再累加，每轮让 i 增加 1。两种循环写法都能算出 6。",
+      points: [
+        ["初始化", "循环前给计数器 i 一个起点，给累计值 sum 赋初值 0。如果每轮都清零 sum，上一轮的结果就丢了。"],
+        ["while 判断", "`while (i <= 3)` 表示只要 i 不超过 3，就执行一轮。每轮开始前都要判断，第一次就不满足时一轮也不执行。"],
+        ["更新 i++", "`i++` 单独写一句时，相当于 `i = i + 1`。这里每轮加完当前的 i，再把 i 增加 1，准备下一轮。"],
+        ["for 的顺序", "`for (起点; 条件; 更新)` 只设置一次起点。之后依次做判断、执行循环体、更新，再回到判断。"]
+      ],
+      tip: "对比 while 和 for 时，留意 i 在哪一行增加。i 等于 4 时退出，真正执行加法的只有 1、2、3 三轮。",
+      level: 3,
+      demo: [loop(false), loop(true)],
+      quiz: {
+        q: "`for (i = 2; i < 5; i++)` 的循环体执行几次？假设循环体不改 i，也不提前退出。",
+        options: ["2 次", "4 次", "5 次", "3 次"], answer: 3,
+        hint: "从 2 开始，列出每一个严格小于 5 的 i。",
+        why: "i 为 2、3、4 时各执行一次。增加到 5 时条件为假，共 3 次。"
+      }
+    },
+    {
+      title: "数组与下标",
+      goal: "用下标定位一排数据。数组有 3 个元素时，按 0、1、2 的顺序就能全部读到。",
+      points: [
+        ["数组", "`int a[3]` 给三个整数留出相邻的位置。写成 `int a[] = {4, 1, 6};` 时，编译器会根据初始值确定长度。"],
+        ["下标", "从左向右，第一格叫 `a[0]`，第二格叫 `a[1]`。下标表示位置，例如 `a[0]` 的下标是 0，存放的数却是 4。"],
+        ["遍历", "把每个元素依次访问一遍叫遍历。让 i 从 0 走到最后一个下标，每次读 `a[i]` 就能取出当前元素。"],
+        ["边界", "长度为 n 时，合法下标从 0 到 n−1。写 `i < n` 可以在 i 到达 n 时停下，避免读取数组之外的内存。"]
+      ],
+      tip: "做 408 顺序表题时，先确认第一个元素的下标。这里从 0 开始，最后一个格子的下标比元素总数少 1。",
+      level: 4,
+      demo: [traverse(3), traverse(2)],
+      quiz: {
+        q: "声明 `int b[8];` 后，最后一个合法的元素是哪个？",
+        options: ["b[7]", "b[8]", "b[9]", "b[6]"], answer: 0,
+        hint: "把第一个格子编号为 0，往右数到第八个格子。",
+        why: "八个格子的下标是 0 到 7。b[8] 已经越界。"
+      }
+    },
+    {
+      title: "字符数组与字符串",
+      goal: "字符串读到第一个 `'\\0'` 就停止。例如 `\"ABC\"` 有 3 个字母，占 4 格。",
+      points: [
+        ["单引号", "`'A'` 表示一个字符，可以用 `char` 类型的格子保存。把许多个这样的格子排起来，就得到了字符数组。"],
+        ["双引号", "用 `char s[] = \"ABC\";` 初始化数组时，编译器把三个字母依次存好，再在末尾放一个结束符。"],
+        ["结束符", "`'\\0'` 是值为 0 的一个字符。它和可见的数字字符 `'0'` 不同。C 字符串以遇到的第一个结束符为界。"],
+        ["长度", "从下标 0 开始数，遇到结束符就停下。这里每个英文字母占一格，计入长度的只有结束符之前的格子。"]
+      ],
+      tip: "字符数组里要给结束符留位置。存放 5 个英文字母组成的字符串，至少要准备 6 个 char 格子。",
+      level: 4,
+      demo: [stringLength(false), stringLength(true)],
+      quiz: {
+        q: "执行 `char s[] = \"C408\";` 后，字符串长度和数组格子数分别是多少？",
+        options: ["3 和 4", "4 和 4", "4 和 5", "5 和 5"], answer: 2,
+        hint: "字母 C 和三个数字各占一格。别把数字字符 0 当成结束符。",
+        why: "C、4、0、8 是四个可见字符，后面还自动补了一个结束符，数组共占五格。"
+      }
+    },
+    {
+      title: "函数与返回值",
+      goal: "函数拿到参数的副本。例如把 3 交给 inc，函数算出 4，调用处可以选择是否保存这个结果。",
+      points: [
+        ["函数定义", "`int inc(int x)` 定义了名叫 inc 的函数。前面的 int 表示返回一个整数，括号里的 int x 用来接收一个整数。"],
+        ["调用", "程序从 main 开始运行。遇到 `inc(a)` 时，先读取 a 的值，进入 inc 执行它的语句，完成后再回到调用处。"],
+        ["值传递", "调用时把传入的值复制给参数 x。就算最初 x 和 a 数值相同，它们也各有自己的格子。执行 `x++` 只改变 x。"],
+        ["return", "`return x;` 结束当前函数并把 x 的值交回去。调用处写 `a = inc(a);` 才会把返回的整数存回 a。"]
+      ],
+      tip: "读函数时可以在草稿上分两列，左列写调用者的变量，右列写函数参数。每次赋值只改写相应的那一格。",
+      level: 6,
+      demo: [call(false), call(true)],
+      quiz: {
+        q: "已知 `int twice(int x) { return x * 2; }`。执行 `int a = 5; int b = twice(a);` 后，a 和 b 各是多少？",
+        options: ["5 和 5", "5 和 10", "10 和 5", "10 和 10"], answer: 1,
+        hint: "先看传给 x 的值，再看哪个变量接收了返回值。",
+        why: "参数 x 收到 5，函数返回 10。只有 b 接收返回值，a 仍为 5。"
+      }
+    }
+  ];
+})();
+
+</script>
+<script>
+// 在主程序中按场景逐帧播放。代码行号从 1 开始，格子下标从 0 开始。
+(function () {
+  'use strict';
+
+  function frame(line, note, values, active, output) {
+    const cells = Object.entries(values).map(([name, value]) => [name, String(value)]);
+    const result = { line, note, cells, active };
+    if (output !== undefined) result.output = output;
+    return result;
+  }
+
+  function pointer(target) {
+    const v = { x: 3, y: 6 };
+    const address = '&' + target;
+    const old = v[target];
+    const frames = [
+      frame(1, '准备两个整数。x 和 y 各有自己的存放位置。', v, [0, 1])
+    ];
+    v.p = address;
+    frames.push(frame(2, '把 ' + target + ' 的地址交给指针 p。格子用 ' + address + ' 表示这个地址。', v, [2]));
+    v.old = old;
+    frames.push(frame(3, '顺着 p 找到 ' + target + '，读出 ' + old + '，复制到 old。', v, [3]));
+    v[target] += 2;
+    frames.push(frame(4, '把 ' + (old + 2) + ' 写回 p 指向的 ' + target + '。p 保存的地址没变。', v, [target === 'x' ? 0 : 1]));
+    frames.push(frame(5, '按 x、y 的顺序输出，只有 ' + target + ' 增加了 2。', v, [0, 1], v.x + ' ' + v.y));
+    return {
+      label: 'p 指向 ' + target,
+      code: [
+        'int x = 3, y = 6;',
+        'int *p = ' + address + ';',
+        'int old = *p;',
+        '*p = old + 2;',
+        'printf("%d %d", x, y);'
+      ], frames
+    };
+  }
+
+  function argument(byAddress) {
+    const arg = byAddress ? '&x' : 'x';
+    const signature = byAddress ? 'int *p' : 'int a';
+    const dest = byAddress ? '*p' : 'a';
+    const after = byAddress ? 5 : 3;
+    return {
+      label: byAddress ? '传入 &x' : '传入 x',
+      code: [
+        'void add(' + signature + ') {',
+        '  ' + dest + ' += 2;',
+        '}',
+        'int main(void) {',
+        '  int x = 3;',
+        '  add(' + arg + ');',
+        '  printf("%d", x);',
+        '  return 0;',
+        '}'
+      ],
+      frames: [
+        frame(5, '程序从 main 开始。先把整数 3 存入 x。', { x: 3 }, [0]),
+        frame(1, byAddress ? '调用 add 时，把 x 的地址复制给参数 p。' : '调用 add 时，把 x 的值 3 复制给参数 a。',
+          byAddress ? { x: 3, p: '&x' } : { x: 3, a: 3 }, [1]),
+        frame(2, byAddress ? '通过 *p 找到 x，在原处加 2。p 仍指向 x。' : '只给 a 加 2。它有自己的格子，x 保持原值。',
+          byAddress ? { x: 5, p: '&x' } : { x: 3, a: 5 }, [byAddress ? 0 : 1]),
+        frame(6, 'add 执行完毕，参数的格子消失了。回到 main，x 为 ' + after + '。', { x: after }, [0]),
+        frame(7, '输出 main 里的 x，结果为 ' + after + '。', { x: after }, [0], String(after))
+      ]
+    };
+  }
+
+  function structure(member) {
+    const v = { 'a.x': 2, 'a.y': 5 };
+    const frames = [
+      frame(1, '这行给结构体类型取名 Pt，规定每个点都有整数成员 x 和 y。', { 类型: 'Pt', 成员1: 'x', 成员2: 'y' }, [0, 1, 2]),
+      frame(2, '按声明顺序初始化点 a，先给 x 赋 2，再给 y 赋 5。', v, [0, 1])
+    ];
+    v['b.x'] = v['a.x'];
+    v['b.y'] = v['a.y'];
+    frames.push(frame(3, '新建点 b，把 a 的两个成员分别复制过去。', v, [2, 3]));
+    v['b.' + member] += 1;
+    frames.push(frame(4, '只把 b 的 ' + member + ' 坐标增加 1。点 a 还是原来的位置。', v, [member === 'x' ? 2 : 3]));
+    frames.push(frame(5, '依次输出 b 的横坐标和纵坐标。切换场景，对比哪个坐标改变了。', v, [2, 3],
+      v['b.x'] + ',' + v['b.y']));
+    return {
+      label: member === 'x' ? '向右一步' : '向上一步',
+      code: [
+        'typedef struct { int x, y; } Pt;',
+        'Pt a = {2, 5};',
+        'Pt b = a;',
+        'b.' + member + ' += 1;',
+        'printf("%d,%d", b.x, b.y);'
+      ], frames
+    };
+  }
+
+  function linked(connect) {
+    const next = connect ? '&b' : 'NULL';
+    const v = { 'b.val': 9, 'b后继': 'NULL' };
+    const frames = [
+      frame(1, '约定用 Node 表示 struct Node，方便后面写指针。', { 类型: 'Node' }, [0]),
+      frame(5, '结点有两个成员，val 存整数，next 存后继，也就是下一个结点的地址。', { 成员1: 'val', 成员2: 'next' }, [0, 1]),
+      frame(6, '先建结点 b，值为 9。它的 next 为空，后面没有结点。', v, [0, 1])
+    ];
+    v['a.val'] = 3;
+    v['a后继'] = next;
+    frames.push(frame(7, connect ? '建结点 a，把 b 的地址存入 a.next。现在可以从 a 走到 b。' :
+      '建结点 a，a.next 为空。虽然 b 存在，但 a 没有连到它。', v, [2, 3]));
+    v.p = '&a';
+    frames.push(frame(8, 'p 先指向 a，此时 p->val 为 3。', v, [4]));
+    if (connect) v.p = '&b';
+    frames.push(frame(9, connect ? 'p->next 有地址，于是 p 沿着连接走到 b。' : 'p->next 为空，跳过赋值。p 仍然指向 a。', v, [3, 4]));
+    frames.push(frame(10, connect ? 'p 现在指向 b，输出 b.val 的值 9。' : 'p 还在 a，输出 a.val 的值 3。', v, [connect ? 0 : 2], connect ? '9' : '3'));
+    return {
+      label: connect ? 'a 连到 b' : 'a 到此为止',
+      code: [
+        'typedef struct Node Node;',
+        'struct Node {',
+        '  int val;',
+        '  Node *next;',
+        '};',
+        'Node b = {9, NULL};',
+        'Node a = {3, ' + next + '};',
+        'Node *p = &a;',
+        'if (p->next) p = p->next;',
+        'printf("%d", p->val);'
+      ], frames
+    };
+  }
+
+  function recursion(start) {
+    const v = {};
+    const frames = [];
+    function sum(n) {
+      const name = 'sum' + n;
+      const index = start - n;
+      v[name] = '?';
+      frames.push(frame(1, index === 0 ? 'main 调用 sum(' + n + ')。每一格代表一次函数调用，问号表示结果待定。' :
+        '进入新的一层，这一层的 n 是 ' + n + '。上层还在等结果。', v, [index]));
+      if (n === 0) {
+        v[name] = 0;
+        frames.push(frame(2, '到达出口，sum(0) 直接返回 0，无需再调用自己。', v, [index]));
+        return 0;
+      }
+      v[name] = n + '+?';
+      frames.push(frame(3, 'n 不为 0。要算 ' + n + ' 加几，先等 sum(' + (n - 1) + ') 返回。', v, [index]));
+      const smaller = sum(n - 1);
+      v[name] = n + smaller;
+      frames.push(frame(3, '回到 sum(' + n + ')，算出 ' + n + ' + ' + smaller + ' = ' + v[name] + '，把结果返回上一层。', v, [index]));
+      return v[name];
+    }
+    v.s = sum(start);
+    frames.push(frame(6, '回到 main，最外层的返回值存入 s。前面的格子保留每层的计算记录。', v, [start + 1]));
+    frames.push(frame(7, '输出从 1 累加到 ' + start + ' 的和，结果为 ' + v.s + '。', v, [start + 1], String(v.s)));
+    return {
+      label: 'sum(' + start + ')',
+      code: [
+        'int sum(int n) {',
+        '  if (n == 0) return 0;',
+        '  return n + sum(n - 1);',
+        '}',
+        'int main(void) {',
+        '  int s = sum(' + start + ');',
+        '  printf("%d", s);',
+        '  return 0;',
+        '}'
+      ], frames
+    };
+  }
+
+  function cost(n) {
+    const v = { n };
+    const frames = [
+      frame(1, '本次把输入规模 n 设为 ' + n + '。观察循环里的加 1 各执行几次。', v, [0])
+    ];
+    v.a = 0;
+    v.b = 0;
+    frames.push(frame(2, '用 a 记录单层循环的次数，用 b 记录双层循环里最内层的次数。', v, [1, 2]));
+    for (let i = 0; i < n; ++i) {
+      ++v.a;
+      frames.push(frame(4, '单层循环，i 为 ' + i + '。执行一次 ++a，累计 ' + v.a + ' 次。', v, [1]));
+    }
+    for (let i = 0; i < n; ++i) {
+      v.b += n;
+      frames.push(frame(7, '外层 i 为 ' + i + '，这轮内层完整跑了 ' + n + ' 次，++b 累计执行 ' + v.b + ' 次。', v, [2]));
+    }
+    frames.push(frame(8, '单层共 ' + n + ' 次，双层共 ' + n + ' × ' + n + ' = ' + v.b + ' 次。切换 n 看增长幅度。', v, [1, 2], v.a + ' ' + v.b));
+    return {
+      label: 'n = ' + n,
+      code: [
+        'int n = ' + n + ';',
+        'int a = 0, b = 0;',
+        'for (int i = 0; i < n; ++i)',
+        '  ++a;',
+        'for (int i = 0; i < n; ++i)',
+        '  for (int j = 0; j < n; ++j)',
+        '    ++b;',
+        'printf("%d %d", a, b);'
+      ], frames
+    };
+  }
+
+  window.MEMORY_LESSONS = [
+    {
+      title: '地址与指针',
+      goal: '如果 p 存着 x 的地址，写 `*p = 5` 就能把 x 改成 5。',
+      points: [
+        ['&x', '变量住在内存里。x 表示这个位置里的数，`&x` 取得这个位置的地址，像查到一个门牌号。'],
+        ['int *p', '声明一个能指向整数的指针 p。用 `int *p = &x;` 初始化后，p 保存着 x 的地址。'],
+        ['*p', '在表达式里，星号表示沿地址找到变量，这叫解引用。右边的 `*p` 能读值，左边的 `*p` 能写值。']
+      ],
+      tip: '使用 *p 前，先确认 p 指向仍然有效的整数。刚声明却没有赋值的局部指针不能直接解引用。',
+      level: 5,
+      demo: [pointer('x'), pointer('y')],
+      quiz: {
+        q: '执行 `int m = 4; int *q = &m; *q = 7;` 后，m 和 q 分别是什么？',
+        options: ['4 和 7', '7 和 &m', '7 和 7', '4 和 &m'], answer: 1,
+        hint: '看赋值号左边，写入的是 q 本身，还是 q 指向的格子？',
+        why: 'q 始终保存 m 的地址。通过 *q 写入 7，就改变了 m 的值。'
+      }
+    },
+    {
+      title: '函数参数与指针',
+      goal: '给函数传 x，函数收到数值的副本。传 &x，函数能通过地址修改 x。',
+      points: [
+        ['形参与实参', '调用 `add(x)` 时提供的 x 叫实参。函数定义 `void add(int a)` 里的 a 叫形参。'],
+        ['传值', 'C 把实参的值复制给形参。改动形参 a 只影响它自己的格子，函数结束后这个格子就消失了。'],
+        ['传地址', '传入 `&x` 时，复制的是地址。形参 p 拿到同一个地址，执行 `*p += 2` 就能给原来的 x 加 2。'],
+        ['void', '函数名前的 void 表示函数不返回值。它依然可以通过指针修改调用者的变量。']
+      ],
+      tip: '408 手写交换函数时，若要直接改动两个整数，形参可以用 int *，调用时把两个整数的地址传进去。',
+      level: 6,
+      demo: [argument(false), argument(true)],
+      quiz: {
+        q: '已知 `void set(int *a){ *a = 8; }` 和 `int k = 1;`，怎样调用才能把 k 改成 8？',
+        options: ['set(k);', 'set(8);', 'set(*k);', 'set(&k);'], answer: 3,
+        hint: '形参 a 要保存一个整数的地址。哪一个运算符能取得 k 的地址？',
+        why: '把 &k 传给 a，函数通过 *a 就能改写 k。k 本身是整数，不能对它解引用。'
+      }
+    },
+    {
+      title: '结构体与 typedef',
+      goal: '把横坐标 x 和纵坐标 y 放进同一个点 a，用 `a.x` 读取横坐标。',
+      points: [
+        ['struct', '结构体把一组有关联的数据放在一起。每一项都叫成员，有自己的名字和类型，成员之间可以类型不同。'],
+        ['typedef', '用 typedef 给类型起别名，例如把点的类型叫作 Pt。之后写 `Pt a;` 才创建了一个名叫 a 的点。'],
+        ['成员访问 .', '点号前面写结构体变量，后面写成员名。比如 `a.y = 4;` 只把 a 的纵坐标改成 4。'],
+        ['整体复制', '写 `Pt b = a;` 就能把 a 的成员值复制到 b。在这个例子里，改动 b 的坐标不影响 a。']
+      ],
+      tip: '结构体定义的右花括号后要有分号。用 typedef 时，别名写在右花括号和分号之间。',
+      level: 7,
+      demo: [structure('x'), structure('y')],
+      quiz: {
+        q: '已有 `typedef struct { int id, score; } Stu;` 和 `Stu s = {7, 90};`。怎样只把成绩改成 95？',
+        options: ['s.score = 95;', 's.id = 95;', 'Stu.score = 95;', 'score.s = 95;'], answer: 0,
+        hint: '先找到实际存数据的结构体变量，再看看哪个成员代表成绩。',
+        why: 'Stu 是类型，s 才是变量。s.score 表示成绩，s.id 表示编号。'
+      }
+    },
+    {
+      title: '结构体指针与链表',
+      goal: 'a.next 存着 b 的地址时，执行 `p = p->next` 就能让 p 从 a 移到 b。',
+      points: [
+        ['结点', '链表由一个个结构体结点连接而成。示例用 val 存数据，用 next 存下一个结点的地址。'],
+        ['->', '手里有结点 a，用 `a.val`。手里有指向它的指针 p，用 `p->val`，这和 `(*p).val` 相同。'],
+        ['next', '当 p 指向 a，`p->next` 就是 a.next。把它赋给 p 可以走向后继，原来的连接保持不变。'],
+        ['NULL', '空指针 NULL 表示没有指向任何结点。末尾结点的 next 为空，`if (p->next)` 在这里判断后面还有没有结点。']
+      ],
+      tip: '读取 p->next 前，必须先确定 p 本身有效。演示中 p 已经指向 a。遍历整条链时常写 while (p != NULL)。',
+      level: 7,
+      demo: [linked(true), linked(false)],
+      quiz: {
+        q: 'p 指向一个有效结点，且 `p->next == NULL`。执行 `p = p->next;` 后，p 是什么？',
+        options: ['原结点的地址', '原结点的值', 'NULL', '首结点的地址'], answer: 2,
+        hint: '先读取赋值号右边的 next 成员，再把它存入 p。',
+        why: '末尾结点的后继是 NULL。移动后 p 为空，不能再执行 p->val。'
+      }
+    },
+    {
+      title: '递归与返回',
+      goal: '求 1 到 3 的和时，先算 3 加上 1 到 2 的和，直到遇到可以直接返回的情况。',
+      points: [
+        ['递归调用', '函数在自己的代码中再次调用自己。每次调用都有自己的参数 n，上一层会暂停，等待下一层返回。'],
+        ['递归出口', '对于非负整数，求和到 0 时直接返回 0。每次把 n 减 1，让问题越来越小，最终能到达出口。'],
+        ['逐层返回', '最深一层先返回。比如 sum(1) 得到 sum(0) 的结果 0，算出 1，再把 1 交给等候中的 sum(2)。']
+      ],
+      tip: '408 二叉树遍历常把空树作为递归出口。先写清遇到空结点怎么办，再处理左右子树。',
+      level: 11,
+      demo: [recursion(2), recursion(3)],
+      quiz: {
+        q: '定义 `int f(int n){ if(n == 0) return 1; return 2 * f(n-1); }`，f(2) 返回几？',
+        options: ['0', '1', '2', '4'], answer: 3,
+        hint: '写下 f(0) 的值，再依次求 f(1) 和 f(2)。',
+        why: 'f(0) 返回 1。上一层算 2 × 1 得 2，最外层再算 2 × 2 得 4。'
+      }
+    },
+    {
+      title: '时间与空间复杂度',
+      goal: '输入规模 n 从 2 翻倍到 4，单层循环执行次数翻倍，两层各跑 n 次的循环则变为 4 倍。',
+      points: [
+        ['时间复杂度', '看输入规模 n 增大时，关键操作的执行次数怎样增长。用大 O 表示增长量级，通常省略常数倍和低次项。'],
+        ['O(1) 与 O(n)', '固定读取首元素一次是常量级 O(1)。把 n 个数从头到尾扫一次是线性级 O(n)，扫两遍仍是 O(n)。'],
+        ['O(n²)', '外层跑 n 次，每一轮里内层又跑 n 次，总共 n × n 次。再加一次线性扫描，整体仍是平方级 O(n²)。'],
+        ['辅助空间', '只增加几个计数变量需要 O(1) 空间。另开 n 个整数的数组需要 O(n) 空间，递归调用占的栈空间也要算。']
+      ],
+      tip: '408 大题写完算法后，分别说明时间和辅助空间。示例把一次完整的内层循环合成一步，步数和实际运算次数要分开看。',
+      level: 8,
+      demo: [cost(2), cost(4)],
+      quiz: {
+        q: '用一个变量保存当前最大值，依次检查长度为 n 的非空数组。时间和辅助空间分别是什么量级？',
+        options: ['O(1)，O(n)', 'O(n)，O(1)', 'O(n)，O(n)', 'O(n²)，O(1)'], answer: 1,
+        hint: '每个元素看几次？除了原本的输入数组，还有没有新开一个随 n 变长的数组？',
+        why: '一次扫描的工作量随 n 线性增长，只需固定数量的变量保存最大值和下标。输入数组不计入辅助空间。'
+      }
+    }
+  ];
+})();
+
+</script>
+<script>
+'use strict';
+const LESSONS=[...START_LESSONS,...FLOW_LESSONS,...MEMORY_LESSONS];
+
+// Give every snippet a runnable version. The short form keeps its original
+// line numbers, so the classroom can highlight one statement at a time.
+function lessonProgram(index,sample){
+  const d=LESSONS[index].demo[sample], end=d.frames.at(-1);
+  let code=d.code.slice(),output=end.output;
+  const print={
+    2:'printf("%d %.1f %c\\n", n, price, grade);',
+    3:'printf("%d %d\\n", a, b);',
+    4:'printf("%d %d %d %.1f\\n", n, each, left, half);',
+    6:'printf("%d %d %d %d %d\\n", x, in, edge, out, diff);'
+  }[index];
+  if(print){
+    code.push(print);
+    output=end.cells.map(([,v])=>String(v).replaceAll("'","")).join(' ')+'\n';
+  }
+  if(index===5)code=code.map(line=>line.replace('scanf("%d", &n);','if (scanf("%d", &n) != 1) return 1;'));
+  if(!code.some(line=>line.startsWith('int main('))){
+    code=['int main(void) {',...code.map(line=>'    '+line),'    return 0;','}'];
+  }
+  if(!code[0].startsWith('#include'))code.unshift('#include <stdio.h>','');
+  return {source:code.join('\n')+'\n',output,input:index===5?String(d.frames[1].cells[0][1]):null};
+}
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function safe(s) {
+  return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+}
+const fmt=s=>safe(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const icons={
+  game:'<path d="M7 5h10c3 0 4 4 5 11 .6 5-4 4-7-1H9c-3 5-7.6 6-7 1C3 9 4 5 7 5Z"/><path d="M8 8v5m-2.5-2.5h5m4.5 1h.1m2.4-2.5h.1"/>',
+  map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
+  cap:'<path d="m1 9 11-5 11 5-11 5zM5 11v6q7 5 14 0v-6m3-1v7"/>',
+  notebook:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h3"/>',
+  sound:'<path d="M11 4 5.5 9H2v6h3.5l5.5 5ZM15 8q4 4 0 8m3-11q7 7 0 14"/>',
+  mute:'<path d="M11 4 5.5 9H2v6h3.5l5.5 5ZM16 9l6 6m0-6-6 6"/>',
+  book:'<path d="M12 6Q9 3 2 4v15q7-1 10 2 3-3 10-2V4q-7-1-10 2v15"/>',
+  right:'<path d="m9 5 7 7-7 7"/>',left:'<path d="m15 5-7 7 7 7"/>',
+  next:'<path d="M3 12h17m-7-7 7 7-7 7"/>',
+  prev:'<path d="M21 12H4m7-7-7 7 7 7"/>',
+  play:'<path d="M6 4v16l13-8Z" fill="currentColor"/>',
+  pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
+  reset:'<path d="M3 4v6h6m-6 0a9 9 0 1 1 2 8"/>',
+  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/>',
+  code:'<path d="m7 6-6 6 6 6m10-12 6 6-6 6m-3-15-4 18"/>',
+  bulb:'<path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',check:'<path d="m4 12 5 5 11-11"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/>',
+  flag:'<path d="M5 22V4q3-2 7 0t8 0v10q-4 2-8 0t-7 0"/>',
+  terminal:'<path d="m4 5 7 7-7 7m9-1h7"/>'
+};
+const icon=(name,size=20)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+const pix=(key,cl='')=>`<img class="pixel ${cl}" alt="" draggable="false" src="${ART[key]}">`;
+const number=i=>String(i).padStart(2,'0');
+function syntax(s) {
+  const tokens=String(s).match(/\/\/.*|"(?:\\.|[^"\\])*"|'[^']*'|[a-zA-Z_]\w*|\d+|./g)||[];
+  return tokens.map((t,i)=>{
+    let cls=/^(int|char|void|bool|struct|double|float|Node|TreeNode|BiTree|ListNode|size_t)$/.test(t)?'type':
+      /^(return|if|else|while|for|break|continue|const|sizeof|typedef|include)$/.test(t)?'keyword':
+      /^\d|^['"]|^NULL$|^true$|^false$/.test(t)?'num':t.startsWith('//')?'comment':
+      (/^\w/.test(t)&&tokens[i+1]==='(')?'function':'';
+    return cls?`<span class="${cls}">${safe(t)}</span>`:safe(t);
+  }).join('');
+}
+function codeBlock(code,line=0) {
+  return code.map((s,i)=>`<div class="line ${i+1===line?'current':''}"><span class="ln">${i+1}</span><span>${syntax(s)}</span></div>`).join('');
+}
+const dotDigits={
+ '0':'01110 11011 11011 11011 11011 11011 01110',
+ '1':'00110 01110 00110 00110 00110 00110 01111',
+ '2':'11110 00011 00011 01110 11000 11000 11111',
+ '3':'11110 00011 00011 01110 00011 00011 11110',
+ '4':'00011 00111 01111 11011 11111 00011 00011',
+ '5':'11111 11000 11000 11110 00011 00011 11110',
+ '6':'01110 11000 11000 11110 11011 11011 01110',
+ '7':'11111 00011 00110 00110 01100 01100 01100',
+ '8':'01110 11011 11011 01110 11011 11011 01110',
+ '9':'01110 11011 11011 01111 00011 00011 01110',
+ '?':'01110 11011 00011 00110 00110 00000 00110'
+};
+function digit(d){
+  if(!dotDigits[d]) return `<b>${safe(d)}</b>`;
+  const bits=dotDigits[d].split(' ').flatMap((row,y)=>[...row].map((v,x)=>v==='1'?`M${x} ${y}h1v1h-1Z`:'')).join('');
+  return `<svg aria-hidden="true" viewBox="-1 -1 7 9"><path d="${bits}" fill="#502c20" stroke="#502c20" stroke-width="1.1" transform="translate(0 .23)"/><path d="${bits}" fill="#fff9d1"/></svg>`;
+}
+function variables(v) {
+  const n=v.cells.length, width=n===4?16:20;
+  const center=i=>58.5+width*(i-(n-1)/2);
+  const crates=v.cells.map(([key,value],i)=>{
+    const active=v.active.includes(i);
+    return `<div aria-label="${safe(key)} = ${safe(value)}" class="box ${active?'lit':''}" style="left:${center(i)}%;width:${n===4?12:14}%">
+      ${active&&!v.arrows?.length?pix('arrow','cursor'):''}${pix('crate','crate')}
+      <span class="box-num">${digit(value)}</span><b class="tag">${safe(key)}</b></div>`;
+  }).join('');
+  if(!v.arrows?.length)return crates;
+  let links=v.arrows.map(([a,b],j)=>{
+    const src=center(v.cells.findIndex(c=>c[0]===a)),dst=center(v.cells.findIndex(c=>c[0]===b));
+    const y=15+j*3;
+    return `<path d="M${src} 22V${y}H${dst}V21m-1.2-1.4 1.2 1.4 1.2-1.4" stroke="${j?'#714497':'#215992'}" stroke-width=".65" fill="none"/>`;
+  }).join('');
+  return crates+`<svg class="links" viewBox="0 0 100 47" preserveAspectRatio="none">${links}</svg>`;
+}
+const labels=(refs,i)=>Object.keys(refs||{}).filter(k=>refs[k]===i).join(' · ');
+function arrayScene(v){
+  return `<div class="array-scene">${v.values.map((a,i)=>`<div class="node ${v.active.includes(i)?'active-node':''}"><span class="above">${safe(labels(v.marks,i))}</span>${safe(a)}<span class="below">[${i}]</span></div>`).join('')}</div>`;
+}
+function listScene(v){
+  let nodes='',links='';
+  const x=i=>11+i*26;
+  for(let i=0;i<v.values.length;i++){
+    const to=v.links[i];
+    const p=labels(v.pointers,i);
+    nodes+=`<div class="node ${v.active.includes(i)?'active-node':''}" style="left:${x(i)}%"><span class="above">${safe(p)}</span>${safe(v.values[i])}${to===null?'<span class="below">↓ NULL</span>':''}</div>`;
+    if(to!==null){
+      const start=x(i)+Math.sign(to-i)*8,end=x(to)-Math.sign(to-i)*8;
+      const tail=-Math.sign(to-i)*2;
+      links+=`<path d="M${start} 15H${end}l${tail} -2M${end} 15l${tail} 2"/>`;
+    }
+  }
+  const p=labels(v.pointers,null);
+  return `<div class="list-scene"><svg viewBox="0 0 100 30" class="links" preserveAspectRatio="none" stroke="#27362f" fill="none" stroke-width="1">${links}</svg>${nodes}${p?`<div class="node null" style="left:89%"><span class="above">${safe(p)}</span>NULL</div>`:''}</div>`;
+}
+function stackScene(v){
+  return `<div class="stack-scene">
+    <div class="input">${v.input.map((c,i)=>`<div class="node ${v.index===i?'active-node':''}">${c}<span class="below">[${i}]</span></div>`).join('')}</div>
+    <div class="rack">${v.stack.map(c=>`<b>${c}</b>`).join('')||'<small>空</small>'}<span class="below">栈</span></div>
+  </div>`;
+}
+function treeScene(v){
+  const coords=[[50,11],[25,50],[75,50],[12,89],[38,89],[62,89],[88,89]];
+  let nodes='',links='';
+  v.values.forEach((a,i)=>{
+    if(a==null)return;
+    const [x,y]=coords[i];
+    if(i!==0)links+=`<line x1="${x}" y1="${y}" x2="${coords[(i-1)>>1][0]}" y2="${coords[(i-1)>>1][1]}"/>`;
+    nodes+=`<div style="left:${x}%;top:${y}%" class="node ${v.visited.includes(i)?'seen':''} ${v.active.includes(i)?'active-node':''}">${safe(a)}</div>`;
+  });
+  return `<div class="tree-scene"><svg viewBox="0 0 100 100" class="links" preserveAspectRatio="none" stroke="#233735" stroke-width="1.6">${links}</svg>${nodes}</div>`;
+}
+function scene(frame,level,index) {
+  const v=frame.view;
+  const paint={vars:variables,array:arrayScene,list:listScene,stack:stackScene,tree:treeScene}[v.kind];
+  const stats=v.stats||[];
+  const speech=frame.speech||level.concept;
+  return `<div class="world ${v.kind}" style="background-image:url(${ART.land[zoneAt(index)]})">
+    <div class="bubble ${speech.length>21?'long':''}">${fmt(speech)}</div>
+    <div class="hero">${pix('duck','awake')+pix('blink','blink')}</div>
+    ${paint(v)}
+    ${stats.length?`<div class="stats">${stats.map(t=>`<span>${safe(t)}</span>`).join('')}</div>`:''}
+  </div>`;
+}
+
+// Show a copied value travelling without erasing its source.
+function transfer(prev,f,levelIndex){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const v=f.view;
+  let from,to,items,value,kind;
+  if(v.kind==='vars'){
+    const move={0:{5:[0,2],6:[1,0],7:[2,1]},1:{6:[1,2]},4:{3:[0,2]},5:{3:[1,0]}}[levelIndex]?.[f.line];
+    if(!move)return;
+    [from,to]=move;
+    kind='.box';
+    value=v.cells[to][1];
+  }else if(v.kind==='array'&&levelIndex===7&&f.line===5){
+    from=v.marks.r;to=v.marks.w;value=v.values[to];kind='.array-scene .node';
+  }else return;
+  if(from===to)return;
+  items=$('scene').querySelectorAll(kind);
+  const origin=items[from].getBoundingClientRect(),target=items[to].getBoundingClientRect();
+  const first=origin.left+origin.width/2,dx=target.left+target.width/2-first;
+  const world=$('scene').firstElementChild,bounds=world.getBoundingClientRect();
+  const token=document.createElement('div');
+  token.className='flying';
+  token.textContent=value;
+  token.style.left=first-bounds.left+'px';token.style.top=origin.top-bounds.top+origin.height*.34+'px';
+  world.append(token);
+  const path=Array.from({length:17},(_,i)=>{
+    const t=i/16, y=-3.5*origin.height*t*(1-t);
+    return {transform:`translate(-50%,-50%) translate(${dx*t}px,${y}px) scale(${.6+.55*Math.sin(Math.PI*t)})`,opacity:Math.min(1,i/2,(16-i)/2)};
+  });
+  const travel=token.animate(path,{duration:620,easing:'ease-in-out'});
+  travel.onfinish=()=>token.remove();
+  const number=items[to].querySelector('.box-num');
+  if(number&&prev.view.cells){
+    const old=number.cloneNode(false);
+    old.innerHTML=digit(prev.view.cells[to][1]);old.style.animation='none';items[to].append(old);
+    const reveal=number.animate([{opacity:0},{opacity:0,offset:.78},{opacity:1}],600);
+    old.animate([{opacity:1},{opacity:1,offset:.72},{opacity:0}],{duration:600,fill:'forwards'});
+    reveal.onfinish=()=>old.remove();
+  }
+  items[to].animate([{translate:'0 0'},{translate:'0 -5px'},{translate:'0 0'}],{duration:240,delay:475});
+}
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const world=$('scene').firstElementChild;
+  world.querySelector('.hero').animate([{translate:'0 0'},{translate:'0 -20%'},{translate:'0 0'}],{duration:380,easing:'ease-out'});
+  for(let i=0;i<7;i++){
+    const s=new Image();s.src=ART.star;s.className='prize pixel';s.alt='';
+    world.append(s);
+    const x=(i-3)*4,y=-14+Math.abs(i-3)*2;
+    const frames=[{transform:'scale(.3)'},{transform:`translate(${x}cqw,${y}cqw) scale(1)`,opacity:1,offset:.6},
+      {transform:`translate(${x*1.3}cqw,${y+2}cqw) scale(.4)`,opacity:0}];
+    s.animate(frames,{duration:640+i*22,easing:'ease-out'}).onfinish=()=>s.remove();
+  }
+}
+
+</script>
+<script>
+'use strict';
+const main=$('main'), modal=$('modal'), SAVE='c-adventure-v1';
+const db={last:0,muted:false,steps:{},solved:{},earned:[],mistakes:[],papers:{},notes:{},home:'classroom',lesson:0,lessons:{}};
+let saved=true;
+try {Object.assign(db,JSON.parse(localStorage.getItem(SAVE)||'{}'));} catch { saved=false; }
+let level=db.last, page='play',timer,wrong=-1,hint=false,toastTimer,ac;
+const current=()=>LEVELS[level];
+const step=()=>db.steps[level]||0;
+const last=()=>current().frames.length-1;
+const frame=()=>current().frames[step()];
+const questions=i=>LEVELS[i].frames.flatMap((f,j)=>f.quiz?[j]:[]);
+const earned=id=>db.earned.includes(id);
+const keyAt=(i,j)=>i+'-'+j;
+const score=i=>questions(i).filter(j=>earned(keyAt(i,j))).length;
+const passed=i=>score(i)===questions(i).length;
+const done=()=>db.solved[level]||[];
+const solved=j=>done().includes(j);
+const finished=()=>questions(level).every(solved);
+const idNow=()=>keyAt(level,step());
+function message(text){
+  const host=modal.open?modal:document.body;
+  if(!$('toast')){const el=document.createElement('div');el.id='toast';el.role='status';host.append(el);}
+  else if($('toast').parentNode!==host)host.append($('toast'));
+  $('toast').textContent=text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast')?.classList.remove('show'),2100);
+}
+function save(){
+  try{localStorage.setItem(SAVE,JSON.stringify(db));saved=true;}
+  catch { if(saved) message('浏览器未允许保存进度，本次仍可正常游玩');saved=false; }
+  $('xp').textContent=db.earned.reduce((n,id)=>n+(id.startsWith('exam')?30:10),0)+' XP';
+  $('sound').innerHTML=icon(db.muted?'mute':'sound',21);
+  $('sound').title=db.muted?'打开音效':'关闭音效';
+  $('sound').setAttribute('aria-label',$('sound').title);
+}
+function reward(id){
+  if(earned(id))return;
+  db.earned.push(id); save(); message('获得 '+(id.startsWith('exam')?30:10)+' XP！');
+}
+function miss(id){if(!db.mistakes.includes(id)){db.mistakes.push(id);save();}}
+function beep(kind='step'){
+  if(db.muted)return;
+  try {
+    ac=ac||new AudioContext();
+    if(ac.state==='suspended')ac.resume();
+    const tones={step:[510],win:[523,659,784,1046],ok:[659,880],wrong:[330,247]};
+    tones[kind].forEach((hz,i)=>{
+      let osc=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.085*i;
+      osc.type='triangle';osc.frequency.value=hz;g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(.105,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+      osc.connect(g);g.connect(ac.destination);osc.start(t);osc.stop(t+.17);
+    });
+  } catch {}
+}
+function header(which){
+  page=which;
+  document.querySelectorAll('nav button').forEach(b=>{
+    if(b.dataset.action===which)b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+  window.scrollTo(0,0);
+}
+const btn=(action,text,cls='',value='',disabled=false)=>`<button class="btn ${cls}" data-action="${action}" data-v="${value}" ${disabled?'disabled':''}>${text}</button>`;
+function dialog(title,body,wide=false){
+  stop();
+  if(modal.contains($('toast')))document.body.append($('toast'));
+  modal.className=wide?'wide':'';
+  modal.innerHTML=`<div class="dialog-head"><h2 id="dialog-title">${title}</h2>
+    <button class="icon-button" data-action="close" aria-label="关闭">${icon('close',24)}</button></div>
+    <div class="dialog-body">${body}</div>`;
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+}
+function start(i=level){
+  stop();modal.close();level=i;db.last=i;db.home='play';save();header('play');
+  hint=false;wrong=-1;
+  const l=current();
+  main.innerHTML=`<div class="title-row">
+    <div class="title"><span class="level-badge">LEVEL ${number(i+1)}</span><h1>${l.title}</h1>
+      <button class="learn" data-action="learn">${icon('book',19)} 知识卡片</button>
+    </div>
+    <button class="progress" title="打开关卡地图" data-action="map">
+      ${pix('flag')}<span>关卡进度</span><span class="track">${LEVELS.map((_,j)=>`<b class="${passed(j)?'cleared':j===i?'here':''}"></b>`).join('')}</span>
+      <strong>${i+1}<span> / ${LEVELS.length}</span></strong>
+    </button>
+  </div>
+  <div class="workspace">
+    <section class="panel game-panel" aria-label="可视化演示">
+      <div id="scene"></div>
+      <div class="controls" id="controls"></div>
+    </section>
+    <section class="panel editor" aria-label="C 语言代码">
+      <div class="editor-top"><strong>${icon('code',23)}C 代码</strong><span class="code-actions">
+        <button title="查看完整 C 程序和预期输出" data-action="example">完整程序</button>
+        <button title="复制画面中的代码" data-action="copy">${icon('copy',17)} 复制</button></span></div>
+      <div id="source"></div>
+      <div class="note" id="note" aria-live="polite"></div>
+    </section>
+  </div>
+  <section class="panel quiz" id="quiz"></section>
+  <footer>← → 切换步骤 <span>·</span> 空格键 播放 / 暂停 <span>·</span> A – D 选择答案</footer>`;
+  update();
+}
+function controls(){
+  const n=step();
+  $('controls').innerHTML=`<div class="status">
+    <button class="icon-button" title="回到第一步" aria-label="回到第一步" data-action="reset">${icon('reset')}</button>
+    <div><span>步骤 </span><strong>${n+1}</strong> / ${last()+1}</div></div>
+    <div class="control-group">
+    ${btn('back',icon('left',17)+'上一步','plain','',!n)}
+    ${btn('auto',timer?icon('pause',16)+'暂停':icon('play',16)+'自动播放','auto')}
+    ${btn('forward','下一步'+icon('right',17),'primary','',n===last())}</div>`;
+}
+function update(){
+  const f=frame();
+  $('scene').innerHTML=scene(f,current(),level);
+  $('source').innerHTML=codeBlock(current().code,f.line);
+  const marked=$('source').querySelector('.current');
+  if(marked){
+    const p=$('source');
+    if(marked.offsetTop<p.scrollTop||marked.offsetTop+marked.offsetHeight>p.scrollTop+p.clientHeight)
+      p.scrollTop=marked.offsetTop-p.clientHeight/2+marked.offsetHeight/2;
+  } else $('source').scrollTop=0;
+  $('note').innerHTML=icon('terminal',20)+'<div>'+fmt(f.note)+'</div>';
+  controls(); renderQuiz();save();
+}
+function stop(){
+  if(!timer)return;
+  clearInterval(timer);timer=null;
+  if($('controls'))controls();
+  if($('lesson-controls'))lessonControls();
+}
+function seek(n,manual=true){
+  const old=step(),previous=frame();
+  if(manual)stop();
+  db.steps[level]=Math.min(last(),Math.max(0,n));wrong=-1;hint=false;
+  if(step()===last())stop();
+  update();
+  if(step()===old+1)transfer(previous,frame(),level);
+  if(manual)beep();
+}
+function auto(){
+  if(timer){stop();return;}
+  if(step()===last())seek(0);
+  timer=setInterval(()=>seek(step()+1,false),1950);
+  controls();
+}
+function options(q,chosen,ok,action='choose'){
+  return `<div class="answers">${q.options.map((answer,i)=>{
+    const cls=ok&&q.answer===i?'good':chosen===i?'bad':'';
+    return `<button class="answer ${cls}" data-action="${action}" data-v="${i}" ${ok?'disabled':''}><kbd>${'ABCD'[i]}</kbd><span>${fmt(answer)}</span>${cls?icon(cls==='good'?'check':'close'):''}</button>`;
+  }).join('')}</div>`;
+}
+function feedback(q,choice,ok,showHint){
+  if(ok)return `<div class="feedback yes" role="status">${icon('check')}<span><b>答对啦！</b> ${fmt(q.why)}</span></div>`;
+  let text=choice>=0?`<div class="feedback no" role="status">${icon('reset')}<span><b>再试一次。</b> ${fmt(q.wrong?.[choice]||q.hint)}</span></div>`:'';
+  if(showHint&&(choice<0||q.wrong?.[choice]))text+=`<div class="feedback hint">${icon('bulb')}<span>${fmt(q.hint)}</span></div>`;
+  return text;
+}
+function renderQuiz(){
+  const q=frame().quiz, qs=questions(level),at=step(),ok=solved(at);
+  const upcoming=qs.find(n=>n>at&&!solved(n))??qs.find(n=>!solved(n));
+  const all=finished();
+  const count=q?qs.indexOf(at)+1:done().length;
+  const title=`<div class="quiz-top"><div>${pix('block')}<h2>随堂挑战</h2><span class="count">${count} / ${qs.length}</span></div>
+    ${q&&!ok?`<button class="hint-btn" data-action="hint">${icon('bulb',18)}${hint?'收起提示':'提示'}</button>`:''}</div>`;
+  let next=all?btn('summary','通关小结 '+icon('next'),'primary'):btn('seek','前往第 '+(upcoming+1)+' 步答题 '+icon('next'),'primary',upcoming);
+  if(all&&at<last())next=btn('seek','查看运行结果 '+icon('next'),'primary',last());
+  $('quiz').innerHTML=title+(q?
+    `<div class="question">${fmt(q.q)}</div>${options(q,wrong,ok)}
+      <div class="quiz-result">${feedback(q,wrong,ok,hint)}${ok?next:''}</div>`:
+    `<div class="waiting"><div><h3>${all?'全部答对了，挑战成功！':at===last()?'本关演示结束':'跟着代码走一走'}</h3><p>${all?fmt(current().exam.idea):at===last()?'可以回到题目练习，或点击「自动播放」从头再看一遍。':'点击「自动播放」连续看完本关，想答题时可以随时暂停。'}</p></div>${next}</div>`);
+}
+function choose(i){
+  const q=frame().quiz;
+  if(!q||solved(step()))return;
+  stop();
+  if(i===q.answer){
+    (db.solved[level]??=[]).push(step());reward(idNow());
+    beep(finished()?'win':'ok');celebrate();save();
+    document.querySelector('.track b:nth-child('+(level+1)+')').classList.toggle('cleared',passed(level));
+  } else {beep('wrong');wrong=i;miss(idNow());}
+  renderQuiz();
+  $('quiz').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function knowledge(){
+  const l=current();
+  dialog(icon('book',25)+' 知识卡片',`<h3>${l.title}</h3>
+    <p>${fmt(l.intro)}</p><h3>本关目标</h3><p>${fmt(l.concept)}</p>
+    <div class="tint"><b>怎么看演示？</b><p>代码高亮表示刚执行的语句。带问号的格子表示还没放入确定的值。点击「下一步」一次看一处变化，遇到随堂挑战可以先猜，再运行验证。</p></div>
+    <div class="actions">${btn('example','完整程序') }${btn('prereq',icon('book')+' 补基础') }${btn('close','继续闯关 '+icon('next'),'primary') }</div>`);
+}
+function example(){
+  const {source,output}=EXAMPLES[level];
+  dialog(icon('code',24)+' 完整程序 · '+current().title,`
+    <p>复制到 C 编译器中就可以运行。示例补上了输入数据和输出语句，方便你改数字、看结果。${level===8?'为兼容更多编译器，这里由调用者提供栈数组。':''}</p>
+    <div class="example-source">${codeBlock(source.trim().split('\n'))}</div>
+    <h3>预期输出</h3><pre class="out">${safe(output)}</pre>
+    <div class="actions">${btn('close','返回演示')}${btn('copyExample',icon('copy',17)+' 复制完整程序','primary')}</div>`,true);
+}
+function complexity(e){
+  return `<div class="cost"><span>时间 <code>${safe(e.time)}</code></span><span>额外空间 <code>${safe(e.space)}</code></span></div><p>${fmt(e.cost)}</p>`;
+}
+function summary(){
+  const e=current().exam;
+  dialog(pix('star')+' 第 '+(level+1)+' 关已通过',`<h3>408 考点 · ${e.topic}</h3><p>${fmt(e.idea)}</p>
+    ${complexity(e)}<div class="tint">时间复杂度看执行次数如何随输入规模增长，空间复杂度看要额外借用多少存储空间。</div>
+    <div class="actions">${btn('bonus','变式练习') }${btn('restart','重玩本关')}
+    ${level+1<LEVELS.length?btn('level','下一关 '+icon('next'),'primary',level+1):btn('exam','408 训练场 '+icon('next'),'primary')}</div>`);
+}
+function mapPage(){
+  stop();modal.close();header('map');
+  const total=LEVELS.filter((_,i)=>passed(i)).length;
+  main.innerHTML=`<div class="title-row"><h1>关卡地图</h1><b>已通关 ${total} / ${LEVELS.length}</b></div>
+    <div class="regions">${zones.map((z,k)=>`<section class="panel region"><div class="biome" style="background-image:url(${ART.land[k]})"><h2>${z}</h2></div>
+      ${LEVELS.map((l,i)=>zoneAt(i)!==k?'':`<button class="map-item ${level===i?'selected':''}" data-action="level" data-v="${i}">
+        <b>${number(i+1)}</b><span><strong>${l.title}</strong><small>${passed(i)?'已通关':level===i?'继续学习':'开始学习'} · 已答对 ${score(i)} / 3</small></span>
+        ${passed(i)?pix('star'):icon('right',18)}</button>`).join('')}</section>`).join('')}</div>
+      <div class="map-foot">可以自由选择任意关卡。每道随堂挑战首次答对可获得 10 XP。</div>`;
+}
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text);message('代码已复制'); }
+  catch {
+    const t=document.createElement('textarea');t.value=text;(modal.open?modal:document.body).append(t);t.select();
+    const copied=document.execCommand('copy');t.remove();message(copied?'代码已复制':'请选中代码手动复制');
+  }
+}
+const actions={
+  play:()=>start(),map:mapPage,level:v=>start(+v),sound:()=>{db.muted=!db.muted;save();beep('ok');},
+  learn:knowledge,example,copyExample:()=>copyText(EXAMPLES[level].source),close:()=>modal.close(),reset:()=>seek(0),back:()=>seek(step()-1),forward:()=>seek(step()+1),
+  auto,seek:v=>{seek(+v);$('scene').scrollIntoView({block:'nearest',behavior:'smooth'});},
+  hint:()=>{stop();hint=!hint;renderQuiz();$('quiz').scrollIntoView({block:'nearest'});},
+  choose:v=>choose(+v),summary,restart:()=>{db.solved[level]=[];db.steps[level]=0;start();},copy:()=>copyText(current().code.join('\n'))
+};
+document.addEventListener('click',e=>{
+  const button=e.target.closest('[data-action]');
+  if(button&&!button.disabled)actions[button.dataset.action]?.(button.dataset.v);
+});
+document.addEventListener('keydown',e=>{
+  if(modal.open||page!=='play'||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(step()+(e.key==='ArrowLeft'?-1:1));}
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();auto();}
+  if(/^[a-d]$/i.test(e.key))choose('ABCD'.indexOf(e.key.toUpperCase()));
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+modal.addEventListener('click',e=>{
+  if(e.target===modal&&e.clientX!==0){
+    const r=modal.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();
+  }
+});
+modal.addEventListener('close',()=>{if(modal.contains($('toast')))document.body.append($('toast'));});
+document.querySelectorAll('[data-i]').forEach(n=>n.outerHTML=icon(n.dataset.i,21));
+$('logo').src=ART.face;$('xp-star').src=ART.star;
+document.head.insertAdjacentHTML('beforeend','<link rel="icon" href="'+ART.face+'">');
+
+</script>
+<script>
+'use strict';
+let reviewing,reviewWrong,reviewHint,reviewCorrect;
+function records(){
+  const rows=db.mistakes.map(id=>{
+    const [i,s]=id.split('-');
+    if(i==='lesson')return `<button class="map-item" data-action="retryLesson" data-v="${s}"><span><strong>${LESSONS[+s].title}</strong><small>基础课堂 · 第 ${+s+1} 课</small></span>重练 ${icon('right',17)}</button>`;
+    const practice=i==='exam';
+    const item=practice?PAPERS[+s]:LEVELS[+i];
+    const label=practice?'408 训练场':('第 '+(+i+1)+' 关 · '+(s==='bonus'?'变式题':'步骤 '+(+s+1)));
+    return `<button class="map-item" data-action="${practice?'paper':'review'}" data-v="${practice?s:id}">
+      <span><strong>${item.title}</strong><small>${label}</small></span>重练 ${icon('right',17)}</button>`;
+  }).join('');
+  dialog(icon('notebook',24)+' 学习记录',`<div class="tint">
+    基础课堂 <b>${lessonScore()} / ${LESSONS.length}</b> 课　 闯关 <b>${LEVELS.filter((_,i)=>passed(i)).length} / ${LEVELS.length}</b> 关　 训练场 <b>${PAPERS.filter((_,i)=>earned('exam-'+i)).length} / ${PAPERS.length}</b> 题
+    <p>${saved?'进度保存在当前浏览器，换设备或清理浏览器数据后无法恢复。':'当前浏览器不允许保存进度，关闭页面后进度可能丢失。'}</p></div>
+    <h3>错题本 · ${db.mistakes.length} 道</h3><p>${rows?'独立重练答对后，题目会自动移出错题本。':'还没有待复习的错题。答错的题会自动收在这里。'}</p>
+    ${rows}<div class="actions">${btn('classroom','基础课堂')}${btn('map','关卡地图')}${btn('exam','408 训练场','primary')}</div>`);
+}
+function review(id){
+  reviewing=id;reviewWrong=-1;reviewHint=false;reviewCorrect=false;
+  reviewPanel();
+}
+function reviewData(){
+  const [i,s]=reviewing.split('-'),l=LEVELS[+i],bonus=s==='bonus',f=bonus?null:l.frames[+s];
+  return {i:+i,l,f,q:bonus?l.challenge:f.quiz,bonus};
+}
+function reviewPanel(){
+  const {i,l,f,q,bonus}=reviewData();
+  const context=f?`<div class="review-scene">${scene(f,l,i)}</div>
+    <div class="review-source">${codeBlock(l.code,f.line)}</div>`:'';
+  dialog(icon('book',23)+(bonus?'变式练习':'错题重练')+' · '+l.title,`${context}<div class="question">${fmt(q.q)}</div>
+    ${options(q,reviewWrong,reviewCorrect,'reviewChoice')}
+    ${feedback(q,reviewWrong,reviewCorrect,reviewHint)}
+    <div class="actions">${reviewCorrect?
+    (bonus?btn('level','回到本关','',i)+(i+1<LEVELS.length?btn('level','下一关','primary',i+1):btn('exam','408 训练场','primary')):btn('records','返回错题本','primary')):
+    btn('reviewHint',icon('bulb')+(reviewHint?'收起提示':'提示'))}</div>`,true);
+  if(reviewCorrect||reviewWrong!==-1||reviewHint)modal.scrollTop=modal.scrollHeight;
+}
+function reviewChoice(v){
+  if(reviewCorrect)return;
+  const {i,q,bonus,f}=reviewData();
+  reviewWrong=+v;
+  if(+v===q.answer){
+    reviewCorrect=true;beep('ok');reward(reviewing);
+    db.mistakes=db.mistakes.filter(id=>id!==reviewing);
+    if(!bonus){
+      const j=LEVELS[i].frames.indexOf(f);
+      if(!db.solved[i]?.includes(j))(db.solved[i]??=[]).push(j);
+      if(page==='play'&&level===i)update();
+      if(page==='map')mapPage();
+    }
+    save();
+  }else{miss(reviewing);beep('wrong');}
+  reviewPanel();
+}
+function examPage(){
+  stop();modal.close();header('exam');
+  main.innerHTML=`<div class="title-row"><h1>408 训练场</h1><b>填空通关 ${PAPERS.filter((_,i)=>earned('exam-'+i)).length} / ${PAPERS.length}</b></div>
+  <div class="panel exam-list"><div class="exam-intro">${pix('duck')}<div><h2>算法设计题 · 原创练习</h2>
+  <p>先练代码填空，熟悉解法后再独立默写。写完对照参考解法，检查时间和空间复杂度。</p></div>
+  <div class="modes">${btn('mode','代码填空',freeMode?'':'primary','fill') }${btn('mode','独立默写',freeMode?'primary':'','write')}</div></div>
+  ${PAPERS.map((p,i)=>`<button class="map-item" data-action="paper" data-v="${i}"><b>${number(i+1)}</b><span><strong>${p.title}</strong>
+  <small>建议先学第 ${p.level} 关 · ${LEVELS[p.level-1].title}　|　${p.gaps.length} 个填空</small></span>
+  ${freeMode?(db.notes['code'+i]?'继续默写':'开始默写'):earned('exam-'+i)?pix('star')+'已完成':db.papers[i]?.length?'继续练习':'开始练习'}${icon('right',17)}</button>`).join('')}</div>`;
+}
+let paperIndex,graded=false,freeMode=false;
+function paper(v){
+  stop();modal.close();header('exam');paperIndex=+v;
+  const p=PAPERS[paperIndex];
+  graded=false;
+  const draft=db.notes[paperIndex]||'';
+  db.papers[paperIndex]??=[];
+  main.innerHTML=`<div class="title-row"><div class="title"><span class="level-badge">408 · ${number(+v+1)}</span><h1>${p.title}</h1></div>
+    <div class="modes">${btn('changeMode',freeMode?'改做填空':'独立默写') }${btn('exam','返回题单')}</div></div>
+    <div class="paper-grid">
+      <div class="paper-intro panel"><h2>题目要求</h2>
+        <p>${fmt(p.question)}</p><div class="tint"><b>样例</b><p>${fmt(p.example)}</p></div>
+        <h3><label for="draft">我的思路与复杂度</label></h3>
+        <textarea rows="6" id="draft" placeholder="试着写下怎么做、要遍历几次、需要哪些额外变量。草稿自动保存，提交后自行对照参考答案。">${safe(draft)}</textarea>
+        <div class="actions">${btn('level',icon('book')+' 回顾第 '+p.level+' 关','',p.level-1)}</div>
+      </div>
+      <div class="panel paper-code"><div class="editor-top"><strong>${icon('code')} ${freeMode?'独立默写':'补全 C 代码'}</strong><span>C11</span></div><div id="fill-code"></div></div>
+    </div><div class="panel gap-box" id="gaps"></div><div id="check-result"></div>`;
+  $('draft').addEventListener('input',e=>{db.notes[paperIndex]=e.target.value;save();});
+  if(freeMode)writing();else showGaps();
+}
+function solution(p){
+  return p.code.map(line=>line.replace(/\{\{(\d+)\}\}/g,(_,i)=>p.gaps[i].options[p.gaps[i].answer]));
+}
+function writing(){
+  const key='code'+paperIndex;
+  $('fill-code').innerHTML=`<textarea id="writing" aria-label="独立默写 C 代码" rows="18" wrap="off" spellcheck="false" placeholder="从函数定义开始，试着独立写出整个算法。&#10;&#10;代码草稿会自动保存。">${safe(db.notes[key]||'')}</textarea>`;
+  $('writing').addEventListener('input',e=>{db.notes[key]=e.target.value;save();});
+  $('gaps').innerHTML=`<div class="waiting"><div><h3>默写自查</h3><p>此处只保存草稿。写完后自行核对代码、边界条件和复杂度，不自动判分。</p></div>
+    ${btn('compare','对照参考解法','primary')}</div>`;
+}
+function compare(){
+  const p=PAPERS[paperIndex];
+  const mine=db.notes['code'+paperIndex]||'';
+  $('check-result').innerHTML=`<div class="paper-grid">
+    <div class="panel paper-code"><div class="editor-top"><strong>我的作答</strong></div>
+      <div class="comparison">${codeBlock(mine?mine.split('\n'):['// 尚未填写代码'])}</div></div>
+    <div class="panel paper-code"><div class="editor-top"><strong>参考代码</strong>
+      <button data-action="solutionCopy">${icon('copy',16)}复制</button></div>
+      <div class="comparison">${codeBlock(solution(p))}</div></div>
+    </div><div class="panel result"><h2>算法思想</h2><p>${fmt(p.thinking)}</p>
+    <h3>关键步骤</h3>${p.gaps.map(g=>`<p><code>${safe(g.options[g.answer])}</code>　${fmt(g.why)}</p>`).join('')}
+    <h3>复杂度分析</h3>${complexity(p)}
+    <div class="actions">${btn('revise','返回修改')}${btn('exam','返回题单','primary')}</div></div>`;
+  $('check-result').scrollIntoView({behavior:'smooth'});
+}
+function showGaps(){
+  const p=PAPERS[paperIndex],choices=db.papers[paperIndex];
+  const answered=p.gaps.every((g,i)=>Number.isInteger(choices[i]));
+  const correct=p.gaps.every((g,i)=>g.answer===choices[i]);
+  $('fill-code').innerHTML=p.code.map((s,i)=>{
+    const parts=s.split(/\{\{(\d+)\}\}/);
+    const k=+parts[1];
+    const body=parts.length===1?syntax(s):syntax(parts[0])+`<span class="blank">${safe(p.gaps[k].options[choices[k]]??' 空 '+(k+1)+' ')}</span>`+syntax(parts[2]);
+    return `<div class="line"><span class="ln">${i+1}</span><span>${body}</span></div>`;
+  }).join('');
+  $('gaps').innerHTML=p.gaps.map((g,i)=>`<div class="gap-line"><b>空 ${i+1}</b><div class="gap-answers">
+    ${g.options.map((a,j)=>`<button class="gap ${choices[i]===j?'picked':''} ${graded&&(j===g.answer?'right-answer':choices[i]===j?'wrong-answer':'')}" data-action="fill" data-v="${i}-${j}" aria-pressed="${choices[i]===j}">${safe(a)}</button>`).join('')}</div></div>`).join('')+
+    `<div class="actions">${btn('clearGaps','重选') }${btn('submitPaper','提交并查看解析','primary','',!answered)}</div>`;
+  $('check-result').innerHTML=graded?`<div class="panel result"><h2>${correct?'填空全部正确！':('答对 '+p.gaps.filter((g,j)=>g.answer===choices[j]).length+' / '+p.gaps.length+' 空，再试一次吧！')}</h2>
+    <h3>算法思想</h3><p>${fmt(p.thinking)}</p>
+    <h3>代码解析</h3>
+    ${p.gaps.map((g,i)=>`<p>空 ${i+1}　<code>${safe(g.options[g.answer])}</code>　${fmt(g.why)}</p>`).join('')}
+    <h3>复杂度分析</h3>${complexity(p)}
+    <div class="actions">${btn('solutionCopy',icon('copy')+' 复制参考代码') }${correct?btn('exam','返回题单','primary'):btn('clearGaps','重新作答','primary')}</div></div>`:'';
+}
+function submitPaper(){
+  const p=PAPERS[paperIndex],answers=db.papers[paperIndex],id='exam-'+paperIndex;
+  if(!p.gaps.every((g,i)=>Number.isInteger(answers[i])))return;
+  graded=true;
+  if(p.gaps.every((g,i)=>g.answer===answers[i])){
+    db.mistakes=db.mistakes.filter(x=>x!==id);reward(id);beep('win');
+  } else {miss(id);beep('wrong');}
+  save();showGaps();$('check-result').scrollIntoView({behavior:'smooth'});
+}
+Object.assign(actions,{
+  records,review,reviewChoice,reviewHint:()=>{reviewHint=!reviewHint;reviewPanel();},
+  bonus:()=>review(keyAt(level,'bonus')),exam:examPage,paper:v=>{if(modal.open)freeMode=false;paper(v);},
+  mode:v=>{freeMode=v==='write';examPage();},changeMode:()=>{freeMode=!freeMode;paper(paperIndex);},
+  compare,revise:()=>{$('check-result').innerHTML='';$('writing').focus();$('writing').scrollIntoView({block:'center'});},
+  fill:v=>{const [i,j]=v.split('-').map(Number);db.papers[paperIndex][i]=j;graded=false;save();showGaps();},
+  clearGaps:()=>{db.papers[paperIndex]=[];graded=false;save();showGaps();$('gaps').scrollIntoView({block:'nearest'});},
+  submitPaper,solutionCopy:()=>copyText(solution(PAPERS[paperIndex]).join('\n'))
+});
+
+</script>
+<script>
+'use strict';
+const CHAPTERS=['从零读懂 C','控制流程与数组','指针与数据结构'];
+const lessonKey=i=>'lesson-'+i;
+const lessonScore=()=>LESSONS.filter((_,i)=>earned(lessonKey(i))).length;
+const subject=()=>LESSONS[db.lesson];
+const lessonState=()=>db.lessons[db.lesson];
+const demo=()=>subject().demo[lessonState().sample];
+const lessonEnd=()=>demo().frames.length-1;
+let chapter,lessonWrong=-1,lessonOK=false,lessonHint=false;
+function lessonLinks(indices){
+  return indices.map(i=>`<button class="topic" data-action="lesson" data-v="${i}" ${i===db.lesson?'aria-current="step"':''}>
+      <b>${number(i+1)}</b><span>${safe(LESSONS[i].title)}</span>${earned(lessonKey(i))?icon('check',17):''}</button>`).join('');
+}
+function contents(){
+  const score=lessonScore();
+  const word=$('find-topic').value.trim().toLowerCase();
+  $('course-count').textContent=score+' / '+LESSONS.length;
+  $('course-bar').style.width=(100*score/LESSONS.length)+'%';
+  if(word){
+    const hits=LESSONS.flatMap((l,i)=>[l.title,l.goal,l.tip,...l.points.flat(),...l.demo.flatMap(d=>d.code)].join(' ').toLowerCase().includes(word)?[i]:[]);
+    $('topics').innerHTML=lessonLinks(hits)||'<p class="no-topics">没找到，试试「循环」或「指针」。</p>';
+  }else{
+    $('topics').innerHTML=CHAPTERS.map((name,k)=>`<button class="chapter" data-action="chapter" data-v="${k}" aria-expanded="${chapter===k}">${name}${icon('right',16)}</button>
+      ${chapter===k?lessonLinks(LESSONS.map((_,i)=>i).slice(k*6,k*6+6)):''}`).join('');
+  }
+}
+function classroom(i=db.lesson){
+  stop();modal.close();header('classroom');
+  db.lesson=i;db.home='classroom';chapter=Math.floor(i/6);
+  db.lessons[i]??={sample:0,at:0};
+  lessonWrong=-1;lessonHint=false;lessonOK=earned(lessonKey(i))&&!db.mistakes.includes(lessonKey(i));
+  const l=subject();
+  main.innerHTML=`<div class="school">
+    <aside class="panel syllabus" id="syllabus">
+      <div class="syllabus-title"><h2>${icon('book')}课程目录</h2><b id="course-count"></b></div>
+      <div class="course-progress"><div id="course-bar"></div></div>
+      <div class="topic-search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input id="find-topic" type="search" placeholder="查知识点或符号" aria-label="查知识点或符号"></div>
+      <div id="topics"></div>
+    </aside>
+    <article class="course">
+      <div class="course-heading"><div class="title"><span class="level-badge">第 ${number(i+1)} 课</span><h1>${l.title}</h1></div>
+        <button class="learn open-menu" data-action="catalog">${icon('book',17)}目录</button>
+        <div class="lesson-arrows">
+          <button data-action="lesson" data-v="${i-1}" ${i===0?'disabled':''}>${icon('left',16)}上一课</button>
+          ${i===LESSONS.length-1?btn('exam','408 训练场'):`<button data-action="lesson" data-v="${i+1}">下一课${icon('right',16)}</button>`}
+        </div>
+      </div>
+      <p class="goal">${fmt(l.goal)}</p>
+      <section class="panel lab">
+        <div class="playground">
+          <div id="lab-art"></div>
+          <div class="lab-code paper-code">
+            <div class="editor-top"><strong>${icon('code')}${[0,1,5].includes(i)?'示例程序':'示例片段'}</strong>
+              <span class="code-actions"><button data-action="demoFull">完整程序</button><button data-action="demoCopy" title="复制当前显示的代码">${icon('copy',16)}复制</button></span>
+            </div>
+            <div id="demo-source"></div>
+          </div>
+        </div>
+        <div class="explain" aria-live="polite" id="description"></div>
+        <div id="lesson-controls"></div>
+      </section>
+      <section class="panel theory"><h2>${icon('book')}知识点拆解</h2>
+        <dl>${l.points.map(([name,desc])=>`<div><dt><code>${safe(name)}</code></dt><dd>${fmt(desc)}</dd></div>`).join('')}</dl>
+        <div class="feedback hint">${icon('bulb')}<span>${fmt(l.tip)}</span></div>
+      </section>
+      <section class="panel quiz" id="lesson-test"></section>
+      <div class="course-footer">
+        ${btn('level',icon('game')+' 练一练 · '+LEVELS[l.level-1].title,'',l.level-1)}
+        ${i<LESSONS.length-1?btn('lesson','下一课 · '+LESSONS[i+1].title+icon('next',17),'primary',i+1):btn('exam','进入 408 训练场'+icon('next'),'primary')}
+      </div>
+    </article>
+  </div>`;
+  $('find-topic').addEventListener('input',contents);
+  contents();lessonUpdate();lessonTest();
+}
+function labImage(f){
+  const cells=f.cells||[],n=cells.length;
+  const hasText=f.output!=null;
+  const caption=n?('观察'+(db.lesson===16?'递归返回':'变量变化')):hasText?'输出成功！':db.lesson===0?'我会说什么呢？':'看看会发生什么';
+  const bg=`<div class="mini-land" style="background-image:url(${ART.land[Math.floor(db.lesson/6)]})"></div>`;
+  const duck=`<div class="hero">${pix('duck','awake')+pix('blink','blink')}</div>`;
+  const bubble=`<div class="bubble">${caption}</div>`;
+  const screen=`<div class="crt"><div class="monitor">
+      <div class="display" aria-label="屏幕输出"><span>${hasText?safe(f.output):''}<i></i></span></div>
+      <div class="vents"></div><span class="led"></span></div><div class="foot"></div>
+      <b class="output-tag">屏幕输出</b></div>`;
+  const pointers=cells.map(([k,v],j)=>{
+    if(!String(v).startsWith('&'))return '';
+    const target=cells.findIndex(([name])=>name===v.slice(1)||name===v.slice(1)+'.val');
+    if(target<0)return '';
+    const from=(j+.5)*100/n, to=(target+.5)*100/n, y=4+j*1.8;
+    return `<path d="M${from} 19V${y}H${to}V18m-1.6-2 1.6 2 1.6-2" stroke="${j%2?'#683788':'#17568d'}" fill="none" stroke-width="1.15"/>`;
+  }).join('');
+  const data=`<div class="lab-cells ${n>3?'dense':''}">
+    ${pointers?`<svg viewBox="0 0 100 20" preserveAspectRatio="none">${pointers}</svg>`:''}
+    ${cells.map(([k,v],j)=>`<div class="lab-cell ${f.active?.includes(j)?'changed':''}">
+      <b class="${String(v).length>2?'small':''}">${safe(v)}</b><span>${safe(k)}</span></div>`).join('')}</div>`;
+  const out=hasText?`<div class="printed">输出　<samp>${safe(f.output)}</samp></div>`:'';
+  return `<div class="world classroom-art ${n?'memory':''}">${bg}${duck}${n>3?'':bubble}${n?data+out:screen}</div>`;
+}
+function demoFull(){
+  const {source,output,input}=lessonProgram(db.lesson,lessonState().sample);
+  const detail=input?'运行后在键盘输入 '+input+'，按回车确认。完整版本加了一句检查，读不到整数就结束程序。':
+    demo().frames.at(-1).output==null?'这个版本加上了输出语句，可以直接看到最后每个格子的值。':'可以把下面的代码复制到 C 编译器里运行，和课堂结果对照。';
+  dialog(icon('code',22)+' 完整程序 · '+subject().title,`<p>${detail}</p>
+    <div class="example-source">${codeBlock(source.trim().split('\n'))}</div>
+    <h3>预期输出</h3><pre class="out">${safe(output.trimEnd())}</pre>
+    <div class="actions">${btn('close','返回课堂')}${btn('demoFullCopy',icon('copy',17)+' 复制完整程序','primary')}</div>`,true);
+}
+function lessonControls(){
+  const {at,sample}=lessonState(),end=lessonEnd();
+  $('lesson-controls').innerHTML=`<div class="samples" aria-label="切换演示示例">${subject().demo.map((d,i)=>`<button data-action="sample" data-v="${i}" aria-pressed="${sample===i}">${safe(d.label)}</button>`).join('')}</div>
+    <div class="lesson-play">
+      <button class="rewind" title="回到第一步" aria-label="回到第一步" data-action="demoSeek" data-v="0">${icon('reset',18)}</button>
+      ${btn('demoSeek',icon('left',16)+'上一步','',at-1,at===0)}
+      ${btn('demoPlay',timer?icon('pause',15)+'暂停':icon('play',15)+(at===end?'重新播放':'自动播放'),'primary')}
+      ${btn('demoSeek','下一步'+icon('right',16),'',at+1,at===end)}
+    </div>`;
+}
+function lessonUpdate(){
+  const {at}=lessonState();
+  const sample=demo(),f=sample.frames[at];
+  $('lab-art').innerHTML=labImage(f);
+  const source=$('demo-source');
+  source.innerHTML=codeBlock(sample.code,f.line);
+  const row=source.querySelector('.current');
+  if(row&&(row.offsetTop<source.scrollTop||row.offsetTop+row.offsetHeight>source.scrollTop+source.clientHeight))
+    source.scrollTop=row.offsetTop-source.clientHeight/2;
+  $('description').innerHTML=`<b>步骤 ${at+1}/${sample.frames.length}</b><span>${fmt(f.note)}</span>`;
+  lessonControls();save();
+}
+function lessonSeek(n,manual=true){
+  if(manual||n>=lessonEnd())stop();
+  lessonState().at=Math.max(0,Math.min(n,lessonEnd()));
+  lessonUpdate();
+  if(manual)beep();
+}
+function lessonPlay(){
+  if(timer){stop();return;}
+  if(lessonState().at===lessonEnd())lessonSeek(0,false);
+  timer=setInterval(()=>lessonSeek(lessonState().at+1,false),3000);
+  lessonControls();
+}
+function lessonTest(){
+  const q=subject().quiz;
+  $('lesson-test').innerHTML=`<div class="quiz-top"><div>${pix('block')}<h2>课后自测</h2></div>
+    ${lessonOK?`<button class="learn" data-action="retryLesson" data-v="${db.lesson}">${icon('reset',16)}再练一次</button>`:`<button class="hint-btn" data-action="lessonHint">${icon('bulb',18)}${lessonHint?'收起提示':'提示'}</button>`}</div>
+    <div class="question">${fmt(q.q)}</div>${options(q,lessonWrong,lessonOK,'lessonChoose')}
+    <div class="quiz-result">${feedback(q,lessonWrong,lessonOK,lessonHint)}</div>`;
+}
+function lessonChoose(v){
+  if(lessonOK)return;
+  stop();
+  const q=subject().quiz,id=lessonKey(db.lesson);
+  lessonWrong=+v;
+  if(+v===q.answer){
+    lessonOK=true;
+    db.mistakes=db.mistakes.filter(m=>m!==id);
+    reward(id);beep('ok');save();contents();
+  }else{miss(id);beep('wrong');}
+  lessonTest();
+  $('lesson-test').scrollIntoView({block:'nearest'});
+}
+Object.assign(actions,{
+  classroom:()=>classroom(),lesson:v=>classroom(+v),prereq:()=>classroom([3,7,8,9,12,13,15,9,10,15,16][level]),
+  chapter:v=>{chapter=chapter===+v?-1:+v;contents();},
+  catalog:()=>{$('syllabus').classList.toggle('expanded');window.scrollTo(0,0);},
+  sample:v=>{if(+v===lessonState().sample)return;lessonState().sample=+v;lessonSeek(0);},
+  demoSeek:v=>lessonSeek(+v),demoPlay:lessonPlay,demoCopy:()=>copyText(demo().code.join('\n')),
+  demoFull,demoFullCopy:()=>copyText(lessonProgram(db.lesson,lessonState().sample).source),
+  lessonHint:()=>{stop();lessonHint=!lessonHint;lessonTest();$('lesson-test').scrollIntoView({block:'nearest'});},
+  lessonChoose,
+  retryLesson:v=>{
+    if(page!=='classroom'||db.lesson!==+v)classroom(+v);
+    modal.close();stop();lessonWrong=-1;lessonHint=false;lessonOK=false;lessonTest();
+    $('lesson-test').scrollIntoView({block:'center'});
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(page!=='classroom'||modal.open||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();lessonSeek(lessonState().at+(e.key==='ArrowLeft'?-1:1));}
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();lessonPlay();}
+});
+if(db.home==='play')start();else classroom();
+
+</script>
+</body>
+</html>

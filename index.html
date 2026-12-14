@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdf5">
+  <title>C 语言大冒险 · 408 算法闯关</title>
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="practice.css">
+  <link rel="stylesheet" href="classroom.css">
+  <script defer src="art.js"></script>
+  <script defer src="basics.js"></script>
+  <script defer src="advanced.js"></script>
+  <script defer src="exam.js"></script>
+  <script defer src="levels.js"></script>
+  <script defer src="examples.js"></script>
+  <script defer src="lesson-start.js"></script>
+  <script defer src="lesson-flow.js"></script>
+  <script defer src="lesson-memory.js"></script>
+  <script defer src="lesson-programs.js"></script>
+  <script defer src="draw.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="practice.js"></script>
+  <script defer src="classroom.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <button class="brand" data-action="play"><img id="logo" class="pixel" alt="">C 语言大冒险</button>
+      <nav aria-label="游戏导航">
+        <button data-action="classroom"><i data-i="book"></i>基础课堂</button>
+        <button data-action="play"><i data-i="game"></i>闯关学习</button>
+        <button data-action="map"><i data-i="map"></i>关卡地图</button>
+        <button data-action="exam"><i data-i="cap"></i>408 训练场</button>
+      </nav>
+      <div class="tools">
+        <button class="xp" data-action="records" title="学习记录与错题本"><img id="xp-star" alt="" class="pixel"><span id="xp">0 XP</span></button>
+        <button data-action="sound" id="sound" class="icon-button" title="切换音效"></button>
+        <button data-action="records" class="icon-button" aria-label="学习记录与错题本" title="学习记录与错题本"><i data-i="notebook"></i></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="main"></main>
+  <div id="toast" role="status"></div>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <noscript>请在浏览器中启用 JavaScript，再开始冒险。</noscript>
+</body>
+</html>
